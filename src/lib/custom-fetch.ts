@@ -1,4 +1,4 @@
-import { sendBackgroundMessage } from './send-message';
+import type { sendBackgroundMessage } from './send-message';
 import { fetchBypassUrlList, FetchBypassUrl } from '../constants';
 
 const urlPattern = new RegExp(
@@ -39,8 +39,6 @@ export const createCustomFetch =
     }
     return nativeFetch(req);
   };
-
-export const fetch = createCustomFetch(window.fetch, sendBackgroundMessage);
 
 const createHeaders = (headerRecord: Record<string, string | string[]>) => {
   const acc = new Headers();

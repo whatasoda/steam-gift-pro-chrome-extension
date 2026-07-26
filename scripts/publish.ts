@@ -37,5 +37,8 @@ export const main = async (source: string, dist: string) => {
 };
 
 if (require.main === module) {
-  main(path.resolve(__dirname, '../dist'), path.resolve(__dirname, '../zip'));
+  main(
+    path.resolve(__dirname, '../.output/chrome-mv3'),
+    path.resolve(__dirname, '../zip'),
+  );
 }

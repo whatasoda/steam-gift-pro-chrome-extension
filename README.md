@@ -23,20 +23,21 @@ Run all automated checks:
 bun run validate
 ```
 
-This checks formatting, lint, TypeScript, Vitest, and the production Webpack build. To build only the unpacked extension, run `bun run build`, then load the generated `dist/` directory from `chrome://extensions` with Developer mode enabled.
+This checks formatting, lint, TypeScript, Vitest, and the production WXT build. To build only the unpacked extension, run `bun run build`, then load the generated `.output/chrome-mv3/` directory from `chrome://extensions` with Developer mode enabled.
 
 ## Main commands
 
-| Command                | Purpose                                       |
-| ---------------------- | --------------------------------------------- |
-| `bun run dev`          | Watch and rebuild the extension               |
-| `bun run test`         | Run the Vitest suite once                     |
-| `bun run test:watch`   | Run Vitest in watch mode                      |
-| `bun run typecheck`    | Run strict TypeScript checks                  |
-| `bun run lint`         | Run ESLint                                    |
-| `bun run format:check` | Verify Prettier formatting                    |
-| `bun run build`        | Create the production extension under `dist/` |
-| `bun run validate`     | Run all required checks                       |
+| Command                | Purpose                                          |
+| ---------------------- | ------------------------------------------------ |
+| `bun run dev`          | Watch and rebuild the extension                  |
+| `bun run test`         | Run the Vitest suite once                        |
+| `bun run test:watch`   | Run Vitest in watch mode                         |
+| `bun run typecheck`    | Run strict TypeScript checks                     |
+| `bun run lint`         | Run ESLint                                       |
+| `bun run format:check` | Verify Prettier formatting                       |
+| `bun run build`        | Create the extension under `.output/chrome-mv3/` |
+| `bun run zip`          | Create a Chrome Web Store-ready ZIP with WXT     |
+| `bun run validate`     | Run all required checks                          |
 
 ## Claude Code
 

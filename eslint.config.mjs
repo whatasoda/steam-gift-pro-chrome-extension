@@ -7,7 +7,7 @@ const typescriptFiles = ['**/*.{ts,tsx}'];
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**', 'zip/**'],
+    ignores: ['.output/**', '.wxt/**', 'dist/**', 'node_modules/**', 'zip/**'],
   },
   {
     ...eslint.configs.recommended,
