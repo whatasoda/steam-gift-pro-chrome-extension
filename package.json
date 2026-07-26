@@ -3,9 +3,9 @@
   "version": "1.5.2",
   "description": "A Chrome Extension that enhance thumbnails on Steam Gift Page, to add anchor link to store page",
   "scripts": {
-    "dev": "npm run dev:ext",
+    "dev": "bun run dev:ext",
     "dev:ext": "NODE_ENV=development webpack --watch --config scripts/webpack/extension.config.js",
-    "build": "npm run clean:before && npm run build:ext && npm run build:copy && npm run clean:after",
+    "build": "bun run clean:before && bun run build:ext && bun run build:copy && bun run clean:after",
     "build:ext": "NODE_ENV=production webpack --config scripts/webpack/extension.config.js",
     "build:copy": "cpy package.json LICENSE dist/",
     "clean:before": "rimraf dist",
@@ -16,15 +16,16 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "validate": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
-    "publish": "npm run build && ts-node-transpile-only scripts/publish.ts",
-    "postversion": "npm run publish",
+    "validate": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run build",
+    "publish": "bun run build && bun run scripts/publish.ts",
+    "postversion": "bun run publish",
     "setup": "git branch | grep -Eq '^\\s+archives$' && echo 'This project has already set up.' || (git checkout --orphan archives && git push -u origin archives)"
   },
   "engines": {
+    "bun": ">=1.3.13",
     "node": ">=22.13"
   },
-  "packageManager": "npm@10.9.7",
+  "packageManager": "bun@1.3.13",
   "dependencies": {
     "react": "^19.2.8",
     "react-dom": "^19.2.8"

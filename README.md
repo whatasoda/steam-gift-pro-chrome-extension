@@ -7,36 +7,36 @@ A Chrome extension that enhances Steam inventory gift cards with buttons for ope
 Requirements:
 
 - Node.js 22.22.2 (see `.node-version`)
-- npm 10
+- Bun 1.3.13 or newer
 - Google Chrome or Chromium for manual extension testing
 
 Install dependencies and run the development watcher:
 
 ```sh
-npm ci
-npm run dev
+bun install --frozen-lockfile
+bun run dev
 ```
 
 Run all automated checks:
 
 ```sh
-npm run validate
+bun run validate
 ```
 
-This checks formatting, lint, TypeScript, Vitest, and the production Webpack build. To build only the unpacked extension, run `npm run build`, then load the generated `dist/` directory from `chrome://extensions` with Developer mode enabled.
+This checks formatting, lint, TypeScript, Vitest, and the production Webpack build. To build only the unpacked extension, run `bun run build`, then load the generated `dist/` directory from `chrome://extensions` with Developer mode enabled.
 
 ## Main commands
 
 | Command                | Purpose                                       |
 | ---------------------- | --------------------------------------------- |
-| `npm run dev`          | Watch and rebuild the extension               |
-| `npm run test`         | Run the Vitest suite once                     |
-| `npm run test:watch`   | Run Vitest in watch mode                      |
-| `npm run typecheck`    | Run strict TypeScript checks                  |
-| `npm run lint`         | Run ESLint                                    |
-| `npm run format:check` | Verify Prettier formatting                    |
-| `npm run build`        | Create the production extension under `dist/` |
-| `npm run validate`     | Run all required checks                       |
+| `bun run dev`          | Watch and rebuild the extension               |
+| `bun run test`         | Run the Vitest suite once                     |
+| `bun run test:watch`   | Run Vitest in watch mode                      |
+| `bun run typecheck`    | Run strict TypeScript checks                  |
+| `bun run lint`         | Run ESLint                                    |
+| `bun run format:check` | Verify Prettier formatting                    |
+| `bun run build`        | Create the production extension under `dist/` |
+| `bun run validate`     | Run all required checks                       |
 
 ## Claude Code
 

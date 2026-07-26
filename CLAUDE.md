@@ -4,22 +4,22 @@
 
 This repository builds a Chrome Manifest V3 extension that decorates Steam inventory gift cards with controls for opening the store page and downloading the game header image.
 
-Use Node.js 22 (see `.node-version`) and npm. Keep `package-lock.json` authoritative; do not switch this project to Bun, Yarn, or pnpm.
+Use Bun 1.3.13 or newer as the package manager and script runner. Node.js 22 (see `.node-version`) remains available for tools that use a Node shebang. Keep `bun.lock` authoritative; do not switch this project to npm, Yarn, or pnpm.
 
 ## Commands
 
-- Install exactly from the lockfile: `npm ci`
-- Start the Webpack watcher: `npm run dev`
-- Run the test suite once: `npm run test`
-- Run one test file: `npm run test -- path/to/file.test.ts`
-- Format source files: `npm run format`
-- Check formatting: `npm run format:check`
-- Lint: `npm run lint`
-- Type-check: `npm run typecheck`
-- Build the unpacked extension in `dist/`: `npm run build`
-- Run every required check: `npm run validate`
+- Install exactly from the lockfile: `bun install --frozen-lockfile`
+- Start the Webpack watcher: `bun run dev`
+- Run the test suite once: `bun run test`
+- Run one test file: `bun run test -- path/to/file.test.ts`
+- Format source files: `bun run format`
+- Check formatting: `bun run format:check`
+- Lint: `bun run lint`
+- Type-check: `bun run typecheck`
+- Build the unpacked extension in `dist/`: `bun run build`
+- Run every required check: `bun run validate`
 
-Run `npm run validate` before completing a code change. Add or update a colocated Vitest test whenever behavior changes.
+Run `bun run validate` before completing a code change. Add or update a colocated Vitest test whenever behavior changes.
 
 ## Architecture and invariants
 
@@ -35,5 +35,5 @@ Run `npm run validate` before completing a code change. Add or update a colocate
 
 - Do not edit generated `dist/`, `zip/`, or dependency contents under `node_modules/`.
 - Preserve Manifest V3 and the extension's existing ID/key unless the user explicitly requests a migration.
-- `npm run publish`, `npm version`, and the `postversion` hook can build archives, push the `archives` branch, or publish through `gh-pages`. Never run release commands without an explicit user request.
-- For browser-level verification, run `npm run build`, load `dist/` as an unpacked extension at `chrome://extensions`, then inspect a Steam profile or vanity-ID inventory page.
+- `bun run publish`, package version changes, and the `postversion` hook can build archives, push the `archives` branch, or publish through `gh-pages`. Never run release commands without an explicit user request.
+- For browser-level verification, run `bun run build`, load `dist/` as an unpacked extension at `chrome://extensions`, then inspect a Steam profile or vanity-ID inventory page.

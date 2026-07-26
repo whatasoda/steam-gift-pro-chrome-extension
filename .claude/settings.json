@@ -1,13 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm run format:check)",
-      "Bash(npm run lint)",
-      "Bash(npm run typecheck)",
-      "Bash(npm run test *)",
-      "Bash(npm run build)",
-      "Bash(npm run validate)"
+      "Bash(bun run format:check)",
+      "Bash(bun run lint)",
+      "Bash(bun run typecheck)",
+      "Bash(bun run test *)",
+      "Bash(bun run build)",
+      "Bash(bun run validate)"
     ],
-    "deny": ["Bash(npm run publish *)", "Bash(npm version *)"]
+    "deny": ["Bash(bun run publish *)", "Bash(bun pm version *)"]
   }
 }
