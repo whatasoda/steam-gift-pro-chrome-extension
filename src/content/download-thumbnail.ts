@@ -11,25 +11,12 @@ export const createSteamHeaderBlob = ({
   return new Blob([bytes], { type: contentType });
 };
 
-export const downloadSteamHeader = (blob: Blob, giftTitle: string) => {
+export const downloadSteamHeader = (blob: Blob, filename: string) => {
   const objectUrl = URL.createObjectURL(blob);
   const downloader = document.createElement('a');
   downloader.href = objectUrl;
-  downloader.download = `${sanitizeFilename(giftTitle)}.jpg`;
+  downloader.download = filename;
   downloader.click();
 
   setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
-};
-
-export const sanitizeFilename = (value: string) => {
-  const withoutControlCharacters = Array.from(value, (character) =>
-    character.charCodeAt(0) < 32 ? '_' : character,
-  ).join('');
-  const sanitized = withoutControlCharacters
-    .replace(/[<>:"/\\|?*]/g, '_')
-    .replace(/[. ]+$/g, '')
-    .trim()
-    .slice(0, 180);
-
-  return sanitized || 'steam-header';
 };

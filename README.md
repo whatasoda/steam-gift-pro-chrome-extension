@@ -2,6 +2,15 @@
 
 A Chrome extension that enhances Steam inventory gift cards with buttons for opening the store page and downloading the game's header image.
 
+## Features
+
+- Open a gift's Steam store page from its inventory card or thumbnail.
+- Download header images from Steam gift cards and app store pages.
+- Show the inferred year alongside gift received dates that only contain a month and day.
+- Customize downloaded filenames from the extension's Options page.
+
+The filename template defaults to `{game}`. It also supports `{date}`, `{year}`, `{month}`, `{day}`, and `{appId}`. For gifts, date tokens use the received date; on store pages, they use the download date. The `.jpg` extension is added automatically.
+
 ## Development
 
 Requirements:

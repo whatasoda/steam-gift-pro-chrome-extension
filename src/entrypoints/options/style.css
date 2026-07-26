@@ -1,0 +1,219 @@
+:root {
+  color: #d6d7d8;
+  background: #171a21;
+  font-family: 'Motiva Sans', 'Noto Sans JP', system-ui, sans-serif;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background:
+    radial-gradient(circle at 85% 0%, rgb(42 91 124 / 42%), transparent 38rem),
+    #171a21;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.settings-shell {
+  width: min(760px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 64px 0;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 28px;
+}
+
+.app-mark {
+  display: grid;
+  flex: 0 0 72px;
+  height: 72px;
+  place-items: center;
+  border: 1px solid rgb(103 193 245 / 35%);
+  border-radius: 18px;
+  color: #67c1f5;
+  background: linear-gradient(145deg, #243d52, #172430);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow: 0 18px 45px rgb(0 0 0 / 28%);
+}
+
+.eyebrow {
+  margin: 0 0 5px;
+  color: #67c1f5;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 500;
+}
+
+.lead {
+  margin: 8px 0 0;
+  color: #8f98a0;
+  line-height: 1.6;
+}
+
+.settings-card {
+  padding: 30px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 14px;
+  background: rgb(27 40 56 / 92%);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 28%);
+}
+
+label {
+  display: block;
+  margin-bottom: 10px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #30475f;
+  border-radius: 6px;
+  outline: none;
+  color: #fff;
+  background: #101822;
+}
+
+input:focus {
+  border-color: #67c1f5;
+  box-shadow: 0 0 0 3px rgb(103 193 245 / 14%);
+}
+
+.hint {
+  margin: 9px 0 18px;
+  color: #8f98a0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.token-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.token-list button {
+  padding: 6px 10px;
+  border: 1px solid #315c78;
+  border-radius: 999px;
+  color: #a4d7f5;
+  background: #183348;
+  cursor: pointer;
+}
+
+.token-list button:hover {
+  border-color: #67c1f5;
+  color: #fff;
+}
+
+.preview {
+  display: grid;
+  gap: 8px;
+  margin: 26px 0;
+  padding: 16px;
+  border-left: 3px solid #67c1f5;
+  background: #111c27;
+}
+
+.preview span {
+  color: #8f98a0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.preview code {
+  overflow-wrap: anywhere;
+  color: #fff;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.actions button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.secondary {
+  color: #c7d5e0;
+  background: #2a475e;
+}
+
+.primary {
+  color: #fff;
+  background: linear-gradient(90deg, #06bfff, #2d73ff);
+}
+
+.status {
+  min-height: 1.5em;
+  margin: 16px 0 0;
+  text-align: right;
+  font-size: 13px;
+}
+
+.status.saved {
+  color: #8bc53f;
+}
+
+.status.error {
+  color: #ff8b8b;
+}
+
+@media (max-width: 560px) {
+  .settings-shell {
+    padding: 32px 0;
+  }
+
+  .settings-header {
+    align-items: flex-start;
+  }
+
+  .app-mark {
+    flex-basis: 56px;
+    height: 56px;
+    border-radius: 13px;
+    font-size: 18px;
+  }
+
+  .settings-card {
+    padding: 22px;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+}

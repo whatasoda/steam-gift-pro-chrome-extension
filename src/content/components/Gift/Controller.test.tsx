@@ -9,9 +9,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sendMessage } from '../../../lib/messaging';
 import { Controller } from './Controller';
 
+const settingsMocks = vi.hoisted(() => ({
+  getValue: vi.fn<() => Promise<string>>(),
+}));
+
 vi.mock('../../../lib/messaging', () => ({
   sendMessage:
-    vi.fn<(type: string, data: { appId: string }) => Promise<unknown>>(),
+    vi.fn<
+      (
+        type: string,
+        data: { appId: string; imageUrl?: string },
+      ) => Promise<unknown>
+    >(),
+}));
+
+vi.mock('../../../lib/settings', () => ({
+  filenameTemplateSetting: settingsMocks,
 }));
 
 const storeLink = 'https://store.steampowered.com/app/620/Portal_2/';
@@ -24,12 +37,14 @@ const originalRevokeObjectURL = Object.getOwnPropertyDescriptor(
   'revokeObjectURL',
 );
 const sendMessageMock = vi.mocked(sendMessage);
+const getFilenameTemplateMock = settingsMocks.getValue;
 
 let steamContainer: HTMLElement;
 let contentBox: HTMLElement;
 
 beforeEach(() => {
   sendMessageMock.mockReset();
+  getFilenameTemplateMock.mockReset().mockResolvedValue('{game}');
   steamContainer = document.createElement('div');
   steamContainer.innerHTML = `
     <div id="pending_gift_iteminfo_123_content"></div>
@@ -57,7 +72,7 @@ const restoreUrlMethod = (
   else Reflect.deleteProperty(URL, name);
 };
 
-const renderController = () =>
+const renderController = (receivedDate?: Date) =>
   render(
     <Controller
       id={123}
@@ -65,6 +80,7 @@ const renderController = () =>
       link={storeLink}
       container={steamContainer}
       contentBox={contentBox}
+      receivedDate={receivedDate}
     />,
   );
 
@@ -109,8 +125,38 @@ describe('Controller', () => {
     await waitFor(() => expect(anchorClick).toHaveBeenCalledOnce());
     expect(sendMessageMock).toHaveBeenCalledWith('getSteamHeader', {
       appId: '620',
+      imageUrl: undefined,
     });
     expect(await screen.findByText('サムネ保存')).toBeInTheDocument();
+  });
+
+  it('uses the received date in a customized gift filename', async () => {
+    getFilenameTemplateMock.mockResolvedValue('{date}_{game}');
+    sendMessageMock.mockResolvedValue({
+      ok: true,
+      body: btoa('thumbnail'),
+      contentType: 'image/jpeg',
+    });
+    const anchorClick = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        expect(this.download).toBe('2025-12-31_Portal 2.jpg');
+      });
+    Object.defineProperties(URL, {
+      createObjectURL: {
+        configurable: true,
+        value: vi.fn<typeof URL.createObjectURL>(() => 'blob:steam-thumbnail'),
+      },
+      revokeObjectURL: {
+        configurable: true,
+        value: vi.fn<typeof URL.revokeObjectURL>(),
+      },
+    });
+    renderController(new Date(2025, 11, 31));
+
+    fireEvent.click(screen.getByText('サムネ保存'));
+
+    await waitFor(() => expect(anchorClick).toHaveBeenCalledOnce());
   });
 
   it('shows a retry action when the background request fails', async () => {

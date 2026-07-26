@@ -2,10 +2,12 @@ import { defineExtensionMessaging } from '@webext-core/messaging';
 
 export interface SteamHeaderRequest {
   appId: string;
+  imageUrl?: string;
 }
 
 export type SteamHeaderErrorCode =
   | 'invalid-app-id'
+  | 'invalid-image-url'
   | 'request-failed'
   | 'http-error'
   | 'invalid-content-type'

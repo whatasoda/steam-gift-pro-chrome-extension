@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react';
+import {
+  enhanceGiftReceivedDateYears,
+  findGiftReceivedDate,
+} from '../../gift-date';
 import { Controller } from './Controller';
 
 export const CONTENT_BOX_SELECTOR =
@@ -25,9 +29,11 @@ export const GiftObserver = () => {
       records.forEach(({ addedNodes }) => {
         forEachBoxElement(addedNodes, addGiftItem);
       });
+      enhanceGiftReceivedDateYears(document);
     });
     observer.observe(document, { childList: true, subtree: true });
     forEachBoxElement(document.body.childNodes, addGiftItem);
+    enhanceGiftReceivedDateYears(document);
 
     return () => {
       observer.disconnect();
@@ -99,11 +105,14 @@ export const parseGiftItem = (contentBox: HTMLElement): GiftItem | null => {
   );
   if (!action) return null;
 
+  const receivedDate = findGiftReceivedDate(container);
+
   return {
     id,
     title: data.name,
     link: action.link,
     contentBox,
     container,
+    ...(receivedDate ? { receivedDate } : {}),
   };
 };
