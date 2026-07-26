@@ -12,6 +12,7 @@ Use Bun 1.3.13 or newer as the package manager and script runner. Node.js 22 (se
 - Start the WXT development watcher: `bun run dev`
 - Run the test suite once: `bun run test`
 - Run one test file: `bun run test -- path/to/file.test.ts`
+- Build and run browser-level extension tests: `bun run test:e2e`
 - Format source files: `bun run format`
 - Check formatting: `bun run format:check`
 - Lint: `bun run lint`
@@ -19,8 +20,9 @@ Use Bun 1.3.13 or newer as the package manager and script runner. Node.js 22 (se
 - Build the unpacked extension in `.output/chrome-mv3/`: `bun run build`
 - Build a store-ready ZIP with WXT: `bun run zip`
 - Run every required check: `bun run validate`
+- Run required checks and browser-level tests: `bun run validate:all`
 
-Run `bun run validate` before completing a code change. Add or update a colocated Vitest test whenever behavior changes.
+Run `bun run validate` before completing a code change. Run `bun run validate:all` when content scripts, background messaging, manifest permissions, Steam DOM integration, or thumbnail downloading can be affected. Add or update a colocated Vitest test for logic changes and a Playwright test for critical browser-visible behavior changes.
 
 ## Architecture and invariants
 
@@ -32,7 +34,8 @@ Run `bun run validate` before completing a code change. Add or update a colocate
 - `src/lib/message.ts` is the typed content/background message boundary. Async handlers must return `true` so Chrome keeps the response channel open.
 - `wxt.config.ts` owns global manifest fields, the extension key, host permissions, and React integration. Content-script matches belong to the content entrypoint. Keep the generated production manifest semantically equivalent when changing either file.
 - `public/assets/logo.png` is copied unchanged into the extension by WXT.
-- Tests live next to their source and run in jsdom through Vitest.
+- Unit tests live next to their source and run in jsdom through Vitest.
+- Browser-level tests under `e2e/` load the production `.output/chrome-mv3/` build into Playwright Chromium. They must use the deterministic Steam and CDN fixtures instead of accessing third-party services.
 
 ## Scope and safety
 
