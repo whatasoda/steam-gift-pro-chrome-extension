@@ -1,14 +1,26 @@
 {
-  "extends": "@whatasoda/tsconfig",
+  "extends": "./.wxt/tsconfig.json",
   "compilerOptions": {
-    "rootDir": "./",
-    "target": "ES6",
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "jsx": "react-jsx",
+    "lib": ["DOM", "ESNext"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
     "resolveJsonModule": true,
-    "typeRoots": [
-      "node_modules/@types",
-      "src/types",
-    ]
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ESNext",
+    "types": ["chrome", "node", "vitest/globals", "@testing-library/jest-dom"]
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules"]
+  "include": [
+    ".wxt/wxt.d.ts",
+    "src/**/*",
+    "scripts/**/*.ts",
+    "vitest.config.ts",
+    "wxt.config.ts"
+  ],
+  "exclude": [".output", "dist", "node_modules"]
 }

@@ -1,17 +1,15 @@
-import '../../assets/logo.png';
-import '../manifest.json';
-
-import React from 'react';
-import ReactDom from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { Router } from '../content/router';
-import { fetch } from '../lib/custom-fetch';
+import { createCustomFetch } from '../lib/custom-fetch';
+import { sendBackgroundMessage } from '../lib/send-message';
 
-window.fetch = fetch;
+export default defineContentScript({
+  matches: ['https://steamcommunity.com/*'],
+  main() {
+    window.fetch = createCustomFetch(window.fetch, sendBackgroundMessage);
 
-const render = () => {
-  const container = document.createElement('div');
-  document.body.appendChild(container);
-  ReactDom.render(<Router />, container);
-};
-
-render();
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    createRoot(container).render(<Router />);
+  },
+});

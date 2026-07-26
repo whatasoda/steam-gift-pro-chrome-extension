@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bun run format:check)",
+      "Bash(bun run lint)",
+      "Bash(bun run typecheck)",
+      "Bash(bun run test *)",
+      "Bash(bun run build)",
+      "Bash(bun run validate)"
+    ],
+    "deny": ["Bash(bun run publish *)", "Bash(bun pm version *)"]
+  }
+}
