@@ -1,5 +1,5 @@
 import { defineConfig } from 'wxt';
-import { STEAM_HEADER_CDN_URL } from './src/constants';
+import { STEAM_HEADER_CDN_URL, STEAM_STORE_IMAGE_HOSTS } from './src/constants';
 
 const extensionKey = [
   'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArAaRsTkyGgAicD8Z3nh2',
@@ -22,8 +22,12 @@ export default defineConfig({
     key: extensionKey,
     name: 'Steam Gift Pro',
     description:
-      'A Chrome Extension that enhances Gift Page of Steam, to add anchor link to store page',
+      'Enhances Steam gift and store pages with image download controls',
     icons: { 128: 'assets/logo.png' },
-    host_permissions: [`${STEAM_HEADER_CDN_URL}*`],
+    permissions: ['storage'],
+    host_permissions: [
+      `${STEAM_HEADER_CDN_URL}*`,
+      ...STEAM_STORE_IMAGE_HOSTS.map((host) => `https://${host}/*`),
+    ],
   },
 });

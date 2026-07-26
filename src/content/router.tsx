@@ -1,4 +1,5 @@
 import { GiftObserver } from './components/Gift';
+import { StoreHeaderObserver } from './components/StoreHeader';
 
 // only pathname + search after https://steamcommunity.com/
 const routes = {
@@ -8,10 +9,18 @@ const routes = {
 };
 
 export const Router = () => {
-  if (!location.href.startsWith('https://steamcommunity.com/')) return null;
-
-  if (isGiftInventoryPath(location.pathname)) {
+  if (
+    location.hostname === 'steamcommunity.com' &&
+    isGiftInventoryPath(location.pathname)
+  ) {
     return <GiftObserver />;
+  }
+
+  if (
+    location.hostname === 'store.steampowered.com' &&
+    isStoreAppPath(location.pathname)
+  ) {
+    return <StoreHeaderObserver />;
   }
 
   return null;
@@ -19,3 +28,6 @@ export const Router = () => {
 
 export const isGiftInventoryPath = (pathname: string) =>
   routes.gift.pathname.test(pathname);
+
+export const isStoreAppPath = (pathname: string) =>
+  /^\/app\/\d+(?:\/|$)/.test(pathname);

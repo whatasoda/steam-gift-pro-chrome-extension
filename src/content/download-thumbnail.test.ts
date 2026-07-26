@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createSteamHeaderBlob,
   downloadSteamHeader,
-  sanitizeFilename,
 } from './download-thumbnail';
+import { sanitizeFilename } from '../lib/filename-template';
 
 const originalCreateObjectURL = Object.getOwnPropertyDescriptor(
   URL,
@@ -61,7 +61,7 @@ describe('thumbnail download', () => {
       });
     const blob = new Blob(['thumbnail'], { type: 'image/jpeg' });
 
-    downloadSteamHeader(blob, ' Portal: 2? ');
+    downloadSteamHeader(blob, 'Portal_ 2_.jpg');
 
     expect(anchorClick).toHaveBeenCalledOnce();
     expect(createObjectURL).toHaveBeenCalledWith(blob);
