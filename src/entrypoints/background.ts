@@ -1,15 +1,11 @@
-import { handleBackgroundMessage } from '../background/handle-message';
+import { fetchSteamHeader } from '../background/steam-header';
+import { onMessage } from '../lib/messaging';
 
 export default defineBackground({
   type: 'module',
   main() {
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-      if (handleBackgroundMessage.isMessage(message)) {
-        return handleBackgroundMessage(message, sender, sendResponse);
-      } else {
-        sendResponse(void 0);
-        return undefined;
-      }
+    onMessage('getSteamHeader', ({ data }) => {
+      return fetchSteamHeader(data);
     });
   },
 });

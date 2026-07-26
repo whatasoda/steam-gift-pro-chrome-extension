@@ -6,18 +6,30 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sendMessage } from '../../../lib/messaging';
 import { Controller } from './Controller';
+
+vi.mock('../../../lib/messaging', () => ({
+  sendMessage:
+    vi.fn<(type: string, data: { appId: string }) => Promise<unknown>>(),
+}));
 
 const storeLink = 'https://store.steampowered.com/app/620/Portal_2/';
 const originalCreateObjectURL = Object.getOwnPropertyDescriptor(
   URL,
   'createObjectURL',
 );
+const originalRevokeObjectURL = Object.getOwnPropertyDescriptor(
+  URL,
+  'revokeObjectURL',
+);
+const sendMessageMock = vi.mocked(sendMessage);
 
 let steamContainer: HTMLElement;
 let contentBox: HTMLElement;
 
 beforeEach(() => {
+  sendMessageMock.mockReset();
   steamContainer = document.createElement('div');
   steamContainer.innerHTML = `
     <div id="pending_gift_iteminfo_123_content"></div>
@@ -34,10 +46,11 @@ afterEach(() => {
   steamContainer.remove();
   vi.restoreAllMocks();
   restoreUrlMethod('createObjectURL', originalCreateObjectURL);
+  restoreUrlMethod('revokeObjectURL', originalRevokeObjectURL);
 });
 
 const restoreUrlMethod = (
-  name: 'createObjectURL',
+  name: 'createObjectURL' | 'revokeObjectURL',
   descriptor?: PropertyDescriptor,
 ) => {
   if (descriptor) Object.defineProperty(URL, name, descriptor);
@@ -68,11 +81,11 @@ describe('Controller', () => {
   });
 
   it('downloads the Steam header image with the gift title', async () => {
-    const fetchMock = vi.spyOn(window, 'fetch').mockResolvedValue(
-      new Response('thumbnail', {
-        headers: { 'content-type': 'image/jpeg' },
-      }),
-    );
+    sendMessageMock.mockResolvedValue({
+      ok: true,
+      body: btoa('thumbnail'),
+      contentType: 'image/jpeg',
+    });
     const anchorClick = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(function (this: HTMLAnchorElement) {
@@ -84,14 +97,42 @@ describe('Controller', () => {
         configurable: true,
         value: vi.fn<typeof URL.createObjectURL>(() => 'blob:steam-thumbnail'),
       },
+      revokeObjectURL: {
+        configurable: true,
+        value: vi.fn<typeof URL.revokeObjectURL>(),
+      },
     });
     renderController();
 
     fireEvent.click(screen.getByText('サムネ保存'));
 
     await waitFor(() => expect(anchorClick).toHaveBeenCalledOnce());
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://cdn.akamai.steamstatic.com/steam/apps/620/header.jpg',
-    );
+    expect(sendMessageMock).toHaveBeenCalledWith('getSteamHeader', {
+      appId: '620',
+    });
+    expect(await screen.findByText('サムネ保存')).toBeInTheDocument();
+  });
+
+  it('shows a retry action when the background request fails', async () => {
+    sendMessageMock.mockResolvedValue({
+      ok: false,
+      error: 'http-error',
+    });
+    renderController();
+
+    fireEvent.click(screen.getByText('サムネ保存'));
+
+    expect(await screen.findByText('保存失敗（再試行）')).toBeInTheDocument();
+  });
+
+  it('does not start a second request while a download is in progress', () => {
+    sendMessageMock.mockImplementation(() => new Promise(() => undefined));
+    renderController();
+    const button = screen.getByText('サムネ保存');
+
+    fireEvent.click(button);
+    fireEvent.click(button);
+
+    expect(sendMessageMock).toHaveBeenCalledOnce();
   });
 });

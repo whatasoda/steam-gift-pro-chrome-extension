@@ -1,5 +1,5 @@
 import { defineConfig } from 'wxt';
-import { steamCDNList } from './src/constants';
+import { STEAM_HEADER_CDN_URL } from './src/constants';
 
 const extensionKey = [
   'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArAaRsTkyGgAicD8Z3nh2',
@@ -24,6 +24,6 @@ export default defineConfig({
     description:
       'A Chrome Extension that enhances Gift Page of Steam, to add anchor link to store page',
     icons: { 128: 'assets/logo.png' },
-    host_permissions: steamCDNList.map((url) => `${url}*`),
+    host_permissions: [`${STEAM_HEADER_CDN_URL}*`],
   },
 });
