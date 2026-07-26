@@ -5,8 +5,10 @@
       "Bash(bun run lint)",
       "Bash(bun run typecheck)",
       "Bash(bun run test *)",
+      "Bash(bun run test:e2e *)",
       "Bash(bun run build)",
-      "Bash(bun run validate)"
+      "Bash(bun run validate)",
+      "Bash(bun run validate:all)"
     ],
     "deny": ["Bash(bun run publish *)", "Bash(bun pm version *)"]
   }

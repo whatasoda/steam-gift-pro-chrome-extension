@@ -4,3 +4,5 @@ dist
 node_modules
 package-lock.json
 zip
+playwright-report
+test-results
