@@ -82,7 +82,7 @@ describe('Controller', () => {
     Object.defineProperties(URL, {
       createObjectURL: {
         configurable: true,
-        value: vi.fn(() => 'blob:steam-thumbnail'),
+        value: vi.fn<typeof URL.createObjectURL>(() => 'blob:steam-thumbnail'),
       },
     });
     renderController();

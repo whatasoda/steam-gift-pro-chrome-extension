@@ -3,8 +3,8 @@ import { createCustomFetch } from './custom-fetch';
 
 describe('createCustomFetch', () => {
   it('proxies Steam CDN GET requests through the extension background worker', async () => {
-    const nativeFetch = vi.fn() as unknown as typeof window.fetch;
-    const sendMessage = vi.fn().mockResolvedValue({
+    const nativeFetch = vi.fn<typeof window.fetch>();
+    const sendMessage = vi.fn<() => Promise<unknown>>().mockResolvedValue({
       body: btoa('thumbnail'),
       headers: { 'content-type': 'image/jpeg' },
       status: 200,
@@ -30,9 +30,9 @@ describe('createCustomFetch', () => {
   it('uses native fetch for requests outside the allowlisted Steam CDN', async () => {
     const nativeResponse = new Response('native');
     const nativeFetch = vi
-      .fn()
-      .mockResolvedValue(nativeResponse) as unknown as typeof window.fetch;
-    const sendMessage = vi.fn() as unknown as Parameters<
+      .fn<typeof window.fetch>()
+      .mockResolvedValue(nativeResponse);
+    const sendMessage = vi.fn<() => void>() as unknown as Parameters<
       typeof createCustomFetch
     >[1];
     const customFetch = createCustomFetch(nativeFetch, sendMessage);

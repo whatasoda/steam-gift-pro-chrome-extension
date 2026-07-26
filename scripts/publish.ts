@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { publish } from 'gh-pages';
 import archiver from 'archiver';
 import path from 'path';
@@ -27,17 +26,17 @@ export const main = async (source: string, dist: string) => {
       );
       resolve();
     });
-    archive.finalize();
+    void archive.finalize();
   });
 
-  publish(dist, { branch: 'archives', add: true }, (err) => {
+  void publish(dist, { branch: 'archives', add: true }, (err) => {
     if (err) console.error(err);
     else console.log('Published');
   });
 };
 
 if (require.main === module) {
-  main(
+  void main(
     path.resolve(__dirname, '../.output/chrome-mv3'),
     path.resolve(__dirname, '../zip'),
   );

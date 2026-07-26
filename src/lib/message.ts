@@ -51,7 +51,6 @@ export const createMessageHandler = <T extends MessageHandlersRecord>(
       const response = handlers[message.type](sender, ...message.payload);
       if (response instanceof Promise) {
         response.then(sendResponse).catch((e) => {
-          // eslint-disable-next-line no-console
           console.log(e);
           sendResponse(void 0);
         });
@@ -61,7 +60,6 @@ export const createMessageHandler = <T extends MessageHandlersRecord>(
         return false;
       }
     } catch (e) {
-      // eslint-disable-next-line no-console
       console.log(e);
       return false;
     }

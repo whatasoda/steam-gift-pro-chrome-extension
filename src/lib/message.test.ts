@@ -12,7 +12,7 @@ describe('createMessageHandler', () => {
         right: number,
       ) => left + right,
     });
-    const sendResponse = vi.fn();
+    const sendResponse = vi.fn<(response: number) => void>();
 
     const staysOpen = handler(
       { type: 'sum', payload: [2, 3] },
@@ -29,7 +29,7 @@ describe('createMessageHandler', () => {
       greeting: async (_sender: chrome.runtime.MessageSender, name: string) =>
         `Hello, ${name}`,
     });
-    const sendResponse = vi.fn();
+    const sendResponse = vi.fn<(response: string) => void>();
 
     const staysOpen = handler(
       { type: 'greeting', payload: ['Steam'] },

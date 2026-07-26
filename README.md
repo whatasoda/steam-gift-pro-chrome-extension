@@ -33,7 +33,7 @@ This checks formatting, lint, TypeScript, Vitest, and the production WXT build. 
 | `bun run test`         | Run the Vitest suite once                        |
 | `bun run test:watch`   | Run Vitest in watch mode                         |
 | `bun run typecheck`    | Run strict TypeScript checks                     |
-| `bun run lint`         | Run ESLint                                       |
+| `bun run lint`         | Run Oxlint                                       |
 | `bun run format:check` | Verify Prettier formatting                       |
 | `bun run build`        | Create the extension under `.output/chrome-mv3/` |
 | `bun run zip`          | Create a Chrome Web Store-ready ZIP with WXT     |

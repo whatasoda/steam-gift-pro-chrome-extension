@@ -27,7 +27,7 @@ Run `bun run validate` before completing a code change. Add or update a colocate
 - `src/entrypoints/content.tsx` is a WXT content-script entrypoint injected into Steam Community pages. Browser-only work must stay inside its `main` function because WXT evaluates entrypoint modules during builds.
 - `src/entrypoints/background.ts` is the Manifest V3 service worker entrypoint. Keep Chrome API registration inside its `main` function for the same reason.
 - `src/content/components/Gift/Observer.tsx` observes Steam-owned DOM, extracts `BuildHover` JSON, and deduplicates gifts by ID. Steam may place unrelated script tags in the same container, so keep scanning until valid `BuildHover` data is found.
-- `src/content/components/Gift/Controller.tsx` portals controls into Steam-owned DOM. The targeted ESLint exception exists because this component intentionally mutates external DOM elements.
+- `src/content/components/Gift/Controller.tsx` portals controls into Steam-owned DOM and intentionally mutates those external DOM elements.
 - `src/lib/custom-fetch.ts` sends allowlisted Steam CDN GET requests through the Manifest V3 background worker. Keep the URL allowlist synchronized with `host_permissions` in the generated manifest.
 - `src/lib/message.ts` is the typed content/background message boundary. Async handlers must return `true` so Chrome keeps the response channel open.
 - `wxt.config.ts` owns global manifest fields, the extension key, host permissions, and React integration. Content-script matches belong to the content entrypoint. Keep the generated production manifest semantically equivalent when changing either file.

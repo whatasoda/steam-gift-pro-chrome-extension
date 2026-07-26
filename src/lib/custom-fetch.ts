@@ -51,5 +51,5 @@ const createHeaders = (headerRecord: Record<string, string | string[]>) => {
 };
 
 const stringToBuffer = (str: string) => {
-  return new Uint8Array([...str].map((c) => c.charCodeAt(0))).buffer;
+  return Uint8Array.from(str, (character) => character.charCodeAt(0)).buffer;
 };

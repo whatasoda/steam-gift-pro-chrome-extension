@@ -43,7 +43,6 @@ const customFetch = async (...args: Parameters<typeof window.fetch>) => {
       statusText: res.statusText,
     };
   } catch (e) {
-    // eslint-disable-next-line no-console
     console.log(e);
     return null;
   }
