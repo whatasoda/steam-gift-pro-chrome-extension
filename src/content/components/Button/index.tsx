@@ -15,7 +15,11 @@ export const SteamButton = memo(({ text, onClick, disabled }: ButtonProps) => (
       'btn_medium',
       disabled ? 'btn_disabled' : '',
     ].join(' ')}
-    onClick={(event) => (event.preventDefault(), onClick())}
+    aria-disabled={disabled || undefined}
+    onClick={(event) => {
+      event.preventDefault();
+      if (!disabled) onClick();
+    }}
   >
     <span>{text}</span>
   </a>
