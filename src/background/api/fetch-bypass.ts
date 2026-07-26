@@ -1,6 +1,10 @@
 import { COMMON_HTTP_HEADER, fetchBypassUrlList } from '../../constants';
 
-export const fetchBypass = (_: any, baseUrl: typeof fetchBypassUrlList[number], extraUrl: string) => {
+export const fetchBypass = (
+  _: any,
+  baseUrl: (typeof fetchBypassUrlList)[number],
+  extraUrl: string,
+) => {
   if (!fetchBypassUrlList.includes(baseUrl)) {
     return null;
   }
@@ -17,7 +21,9 @@ const serializeHeaders = (headers: Headers) => {
   const headerRecord: Record<string, string | string[]> = {};
   headers.forEach((value: string, name: string) => {
     const existing = headerRecord[name];
-    headerRecord[name] = existing ? [...(Array.isArray(existing) ? existing : [existing]), value] : value;
+    headerRecord[name] = existing
+      ? [...(Array.isArray(existing) ? existing : [existing]), value]
+      : value;
   });
   return headerRecord;
 };
@@ -25,7 +31,9 @@ const serializeHeaders = (headers: Headers) => {
 const customFetch = async (...args: Parameters<typeof window.fetch>) => {
   try {
     const req = new Request(...args);
-    Object.entries(COMMON_HTTP_HEADER).forEach((entry) => req.headers.set(...entry));
+    Object.entries(COMMON_HTTP_HEADER).forEach((entry) =>
+      req.headers.set(...entry),
+    );
     const res = await fetch(req);
     const body = bufferToString(await res.arrayBuffer());
     return {
@@ -46,7 +54,7 @@ const bufferToString = (buffer: ArrayBuffer) => {
   const acc: string[] = [];
   for (let i = 0, length = arr.length; i < length; i += 1000) {
     const subarray = arr.subarray(i, Math.min(i + 1000, length));
-    acc.push(String.fromCharCode.apply('', (subarray as unknown) as number[]));
+    acc.push(String.fromCharCode.apply('', subarray as unknown as number[]));
   }
   return btoa(acc.join(''));
 };

@@ -15,8 +15,11 @@ type MessageObjectUnion<T extends MessageHandlersRecord> = {
   [K in Extract<keyof T, string>]: MessageObject<K, T[K]>;
 }[Extract<keyof T, string>];
 
-type PayloadType<T extends MessageHandler> = T extends MessageHandler<infer U> ? U : never;
-type ResponseType<T extends (...args: any[]) => any> = Promise<Await<ReturnType<T>>>;
+type PayloadType<T extends MessageHandler> =
+  T extends MessageHandler<infer U> ? U : never;
+type ResponseType<T extends (...args: any[]) => any> = Promise<
+  Await<ReturnType<T>>
+>;
 type Await<T> = T extends Promise<infer U> ? U : T;
 
 export interface ComposedMessageHandler<T extends MessageHandlersRecord> {
@@ -30,11 +33,20 @@ export interface ComposedMessageHandler<T extends MessageHandlersRecord> {
 }
 
 export interface MessageSender<T extends MessageHandlersRecord> {
-  <K extends Extract<keyof T, string>>(type: K, ...params: PayloadType<T[K]>): ResponseType<T[K]>;
+  <K extends Extract<keyof T, string>>(
+    type: K,
+    ...params: PayloadType<T[K]>
+  ): ResponseType<T[K]>;
 }
 
-export const createMessageHandler = <T extends MessageHandlersRecord>(handlers: T) => {
-  const handler: ComposedMessageHandler<T> = (message, sender, sendResponse) => {
+export const createMessageHandler = <T extends MessageHandlersRecord>(
+  handlers: T,
+) => {
+  const handler: ComposedMessageHandler<T> = (
+    message,
+    sender,
+    sendResponse,
+  ) => {
     try {
       const response = handlers[message.type](sender, ...message.payload);
       if (response instanceof Promise) {

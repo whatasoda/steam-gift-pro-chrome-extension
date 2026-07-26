@@ -1,10 +1,14 @@
-import React, { useMemo, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SteamButton } from '../Button';
 import { THUMBNAIL_SELECTOR } from './Observer';
 
 export const Controller = ({ container, title, link }: GiftItem) => {
-  const portalContainer = useMemo(() => document.createElement('div'), []);
+  const [portalContainer] = useState(() => document.createElement('div'));
+
+  const onStorePageOpen = useCallback(() => {
+    window.open(link, '_blank');
+  }, [link]);
 
   useEffect(() => {
     portalContainer.style.position = 'absolute';
@@ -12,26 +16,32 @@ export const Controller = ({ container, title, link }: GiftItem) => {
     portalContainer.style.right = '-30px';
     container.style.position = 'relative';
     container.appendChild(portalContainer);
-    const thumbnail = container.querySelector<HTMLHeadingElement>(THUMBNAIL_SELECTOR);
+    const thumbnail =
+      container.querySelector<HTMLHeadingElement>(THUMBNAIL_SELECTOR);
     if (thumbnail) {
       thumbnail.style.cursor = 'pointer';
       thumbnail.addEventListener('click', onStorePageOpen);
     }
-  }, []);
 
-  const onStorePageOpen = useCallback(() => {
-    window.open(link, '_blank');
-  }, [link]);
+    return () => {
+      thumbnail?.removeEventListener('click', onStorePageOpen);
+      portalContainer.remove();
+    };
+  }, [container, onStorePageOpen, portalContainer]);
 
   const onDownloadThumbnail = useCallback(async () => {
     const [, appId] = link.match(/\/app\/(\d+)\//) ?? [];
-    const res = await fetch(`https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg`);
+    if (!appId) return;
+
+    const res = await fetch(
+      `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg`,
+    );
     const blob = await res.blob();
     const downloader = document.createElement('a');
     downloader.href = URL.createObjectURL(blob);
     downloader.download = `${title}.jpg`;
     downloader.click();
-  }, [link]);
+  }, [link, title]);
 
   const children = (
     <div style={{ position: 'absolute', top: '0', left: '0', width: '190px' }}>

@@ -27,20 +27,19 @@ module.exports = {
       },
       {
         test: /\.json\.tsx?$/i,
-        use: [{ loader: 'file-loader', options: { name: '[name]' } }, { loader: 'val-loader' }],
+        type: 'asset/resource',
+        generator: {
+          filename: '[name]',
+        },
+        use: [{ loader: 'val-loader' }],
       },
       {
         test: /\.(jpg|png|gif|webp|svg)$/i,
         include: /\/assets\//,
-        use: [
-          {
-            loader: 'file-loader',
-            options: {
-              outputPath: 'assets',
-              name: '[name].[ext]',
-            },
-          },
-        ],
+        type: 'asset/resource',
+        generator: {
+          filename: 'assets/[name][ext]',
+        },
       },
     ],
   },
@@ -49,11 +48,10 @@ module.exports = {
     minimizer: [
       new TerserPlugin({
         terserOptions: {
-          sourceMap: false,
           compress: {
             drop_console: true,
           },
-          output: {
+          format: {
             comments: false,
           },
         },

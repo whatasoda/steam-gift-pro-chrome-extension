@@ -1,10 +1,12 @@
 import { version } from '../package.json';
 import { steamCDNList } from './constants';
 
-const JSONFile = <T>(cacheable: boolean, gen: () => Promise<T>) => async () => ({
-  cacheable,
-  code: JSON.stringify(await gen()),
-});
+const JSONFile =
+  <T>(cacheable: boolean, gen: () => Promise<T>) =>
+  async () => ({
+    cacheable,
+    code: JSON.stringify(await gen()),
+  });
 
 const key = [
   // -----BEGIN PUBLIC KEY-----
@@ -23,8 +25,8 @@ export = JSONFile<chrome.runtime.Manifest>(true, async () => ({
   manifest_version: 3,
   version,
   name: 'Steam Gift Pro',
-  description: 'A Chrome Extension that enhances Gift Page of Steam, to add anchor link to store page',
-  author: 'whatasoda <git@whatasoda.me>',
+  description:
+    'A Chrome Extension that enhances Gift Page of Steam, to add anchor link to store page',
   icons: { '128': 'assets/logo.png' },
   content_scripts: [
     {

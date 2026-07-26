@@ -1,14 +1,19 @@
 {
-  "extends": "@whatasoda/tsconfig",
   "compilerOptions": {
-    "rootDir": "./",
-    "target": "ES6",
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "jsx": "react-jsx",
+    "lib": ["DOM", "ES2022"],
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "noEmit": true,
     "resolveJsonModule": true,
-    "typeRoots": [
-      "node_modules/@types",
-      "src/types",
-    ]
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2022",
+    "types": ["chrome", "node", "vitest/globals", "@testing-library/jest-dom"]
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules"]
+  "include": ["src/**/*", "scripts/**/*.ts", "vitest.config.ts"],
+  "exclude": ["dist", "node_modules"]
 }

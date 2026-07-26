@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Controller } from "./Controller";
+import { useEffect, useState } from 'react';
+import { Controller } from './Controller';
 
 export const CONTENT_BOX_SELECTOR =
   'div[id^="pending_gift_iteminfo_"][id$="_content"]';
@@ -12,17 +12,22 @@ export const GiftObserver = () => {
   const [giftItems, setGiftItems] = useState<GiftItem[]>([]);
 
   useEffect(() => {
-    const parseGiftItem = createGiftItemParser((item) => {
-      setGiftItems((curr) => [...curr, item]);
-    });
+    const addGiftItem = (contentBox: HTMLElement) => {
+      const item = parseGiftItem(contentBox);
+      if (!item) return;
+
+      setGiftItems((current) =>
+        current.some(({ id }) => id === item.id) ? current : [...current, item],
+      );
+    };
 
     const observer = new MutationObserver((records) => {
       records.forEach(({ addedNodes }) => {
-        forEachBoxElement(addedNodes, parseGiftItem);
+        forEachBoxElement(addedNodes, addGiftItem);
       });
     });
     observer.observe(document, { childList: true, subtree: true });
-    forEachBoxElement(document.body.childNodes, parseGiftItem);
+    forEachBoxElement(document.body.childNodes, addGiftItem);
 
     return () => {
       observer.disconnect();
@@ -40,15 +45,14 @@ export const GiftObserver = () => {
 
 const forEachBoxElement = (
   nodes: NodeList,
-  callback: (node: HTMLElement) => void
+  callback: (node: HTMLElement) => void,
 ) => {
   nodes.forEach((node) => {
     if (node instanceof HTMLElement) {
+      if (node.matches(CONTENT_BOX_SELECTOR)) callback(node);
       node
         .querySelectorAll<HTMLElement>(CONTENT_BOX_SELECTOR)
-        .forEach((contentBox) => {
-          callback(contentBox);
-        });
+        .forEach(callback);
     }
   });
 };
@@ -59,49 +63,47 @@ interface GiftRawInfo {
   actions: { name: string; link: string }[];
 }
 
-const createGiftItemParser = (addItem: (item: GiftItem) => void) => {
-  return async function parseGiftItem(contentBox: HTMLElement) {
-    const id = ~~contentBox.id.slice(
-      /* pending_gift_iteminfo_ */ 22,
-      -8 /* _content */
-    );
-    const container =
-      contentBox.parentElement?.parentElement?.parentElement?.parentElement;
-    if (!container) return;
+export const parseGiftItem = (contentBox: HTMLElement): GiftItem | null => {
+  const id = Number(
+    contentBox.id.slice(/* pending_gift_iteminfo_ */ 22, -8 /* _content */),
+  );
+  const container =
+    contentBox.parentElement?.parentElement?.parentElement?.parentElement;
+  if (!container || !Number.isInteger(id)) return null;
 
-    const dataContainers = Array.from(container.querySelectorAll("script"));
-    const dataJson = dataContainers
-      .map(
-        (container) =>
-          container.innerHTML.match(
-            /(?<=^\s*BuildHover\(\s*'pending_gift_iteminfo_\d+',\s*).+(?=,\s*UserYou\s*\);$)/m
-          )?.[0] ?? null
-      )
-      .filter((value) => Boolean(value))[0];
+  const dataJson = Array.from(container.querySelectorAll('script'))
+    .map(
+      (script) =>
+        script.textContent?.match(
+          /(?<=^\s*BuildHover\(\s*'pending_gift_iteminfo_\d+',\s*).+(?=,\s*UserYou\s*\);$)/m,
+        )?.[0] ?? null,
+    )
+    .find((value): value is string => value !== null);
 
-    if (!dataJson) return;
+  if (!dataJson) return null;
 
-    let data: GiftRawInfo;
-    try {
-      data = JSON.parse(dataJson) as GiftRawInfo;
-    } catch (e) {
-      return;
-    }
-    if (!data) return;
+  let data: GiftRawInfo;
+  try {
+    data = JSON.parse(dataJson) as GiftRawInfo;
+  } catch {
+    return null;
+  }
 
-    const { actions, name } = data;
-    const action = actions.find(
-      ({ link }) =>
-        link && link.startsWith("https://store.steampowered.com/app/")
-    );
-    if (!action) return;
+  if (!Array.isArray(data.actions) || typeof data.name !== 'string')
+    return null;
 
-    addItem({
-      id,
-      title: name,
-      link: action.link,
-      contentBox,
-      container,
-    });
+  const action = data.actions.find(
+    ({ link }) =>
+      typeof link === 'string' &&
+      link.startsWith('https://store.steampowered.com/app/'),
+  );
+  if (!action) return null;
+
+  return {
+    id,
+    title: data.name,
+    link: action.link,
+    contentBox,
+    container,
   };
 };

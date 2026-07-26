@@ -1,33 +1,46 @@
 import { sendBackgroundMessage } from './send-message';
 import { fetchBypassUrlList, FetchBypassUrl } from '../constants';
 
-const nativeFetch = window.fetch;
+const urlPattern = new RegExp(
+  `^(${fetchBypassUrlList.map((url) => url.replace(/\./g, '\\.')).join('|')})(.*)$`,
+);
 
-const urlPattern = new RegExp(`^(${fetchBypassUrlList.map((url) => url.replace(/\./g, '\\.')).join('|')})(.*)$`);
+type BackgroundMessageSender = typeof sendBackgroundMessage;
 
-export const fetch: typeof window.fetch = (input, init) => {
-  const req = typeof input === 'string' ? new Request(input, init) : input;
+export const createCustomFetch =
+  (
+    nativeFetch: typeof window.fetch,
+    sendMessage: BackgroundMessageSender,
+  ): typeof window.fetch =>
+  async (input, init) => {
+    const req = new Request(input, init);
 
-  if (req.method.toUpperCase() === 'GET') {
-    const match = req.url.match(urlPattern) || [];
-    const [, baseUrl = '', extraUrl = ''] = match;
-    if (baseUrl) {
-      return sendBackgroundMessage('fetch-bypass', baseUrl as FetchBypassUrl, extraUrl).then((res) => {
-        if (res) {
-          const { body, headers, status, statusText } = res;
-          const r = new Response(stringToBuffer(atob(body)), {
-            headers: createHeaders(headers),
-            status,
-            statusText,
-          });
-          return r;
-        }
-        return nativeFetch(req);
-      });
+    if (req.method.toUpperCase() === 'GET') {
+      const match = req.url.match(urlPattern) || [];
+      const [, baseUrl = '', extraUrl = ''] = match;
+      if (baseUrl) {
+        return sendMessage(
+          'fetch-bypass',
+          baseUrl as FetchBypassUrl,
+          extraUrl,
+        ).then((res) => {
+          if (res) {
+            const { body, headers, status, statusText } = res;
+            const r = new Response(stringToBuffer(atob(body)), {
+              headers: createHeaders(headers),
+              status,
+              statusText,
+            });
+            return r;
+          }
+          return nativeFetch(req);
+        });
+      }
     }
-  }
-  return nativeFetch(req);
-};
+    return nativeFetch(req);
+  };
+
+export const fetch = createCustomFetch(window.fetch, sendBackgroundMessage);
 
 const createHeaders = (headerRecord: Record<string, string | string[]>) => {
   const acc = new Headers();
