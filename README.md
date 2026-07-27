@@ -41,19 +41,20 @@ To build only the unpacked extension, run `bun run build`, then load the generat
 
 ## Main commands
 
-| Command                | Purpose                                          |
-| ---------------------- | ------------------------------------------------ |
-| `bun run dev`          | Watch and rebuild the extension                  |
-| `bun run test`         | Run the Vitest suite once                        |
-| `bun run test:watch`   | Run Vitest in watch mode                         |
-| `bun run test:e2e`     | Build and run Playwright extension tests         |
-| `bun run typecheck`    | Run strict TypeScript checks                     |
-| `bun run lint`         | Run Oxlint                                       |
-| `bun run format:check` | Verify Prettier formatting                       |
-| `bun run build`        | Create the extension under `.output/chrome-mv3/` |
-| `bun run zip`          | Create a Chrome Web Store-ready ZIP with WXT     |
-| `bun run validate`     | Run all required checks                          |
-| `bun run validate:all` | Run required checks and browser E2E tests        |
+| Command                   | Purpose                                          |
+| ------------------------- | ------------------------------------------------ |
+| `bun run dev`             | Watch and rebuild the extension                  |
+| `bun run test`            | Run the Vitest suite once                        |
+| `bun run test:watch`      | Run Vitest in watch mode                         |
+| `bun run test:e2e`        | Build and run Playwright extension tests         |
+| `bun run typecheck`       | Run strict TypeScript checks                     |
+| `bun run lint`            | Run Oxlint                                       |
+| `bun run format:check`    | Verify Prettier formatting                       |
+| `bun run build`           | Create the extension under `.output/chrome-mv3/` |
+| `bun run zip`             | Create a Chrome Web Store-ready ZIP with WXT     |
+| `bun run validate`        | Run all required checks                          |
+| `bun run validate:all`    | Run required checks and browser E2E tests        |
+| `bun run release:prepare` | Validate and create the Chrome release ZIP       |
 
 ## Claude Code
 
