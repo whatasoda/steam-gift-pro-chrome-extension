@@ -7,3 +7,8 @@ export const STEAM_STORE_IMAGE_HOSTS = [
   'shared.akamai.steamstatic.com',
   'shared.fastly.steamstatic.com',
 ] as const;
+
+export const STEAM_SCREENSHOT_IMAGE_PERMISSIONS = [
+  'https://*.steamstatic.com/*',
+  'https://steamcommunity.com/*',
+] as const;

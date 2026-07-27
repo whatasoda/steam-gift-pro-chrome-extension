@@ -34,19 +34,24 @@ describe('gift received dates', () => {
     expect(addYearToGiftDateText('2024年7月26日', now)).toBe('2024年7月26日');
   });
 
-  it('enhances the visible header and exposes its date to the following gift', () => {
+  it('enhances the received date inside a real gift control without removing its sender link', () => {
     const root = document.createElement('div');
     root.innerHTML = `
-      <div class="pending_gifts_header"><span>7月26日に受け取ったギフト</span></div>
-      <section class="pending_gift" data-testid="gift-card"></section>
+      <section class="pending_gift" data-testid="gift-card">
+        <div class="gift_controls">
+          <p>7月26日に<a href="/profiles/123">inka</a>から提供</p>
+        </div>
+      </section>
     `;
     const gift = root.querySelector<HTMLElement>('.pending_gift')!;
+    const sender = root.querySelector<HTMLAnchorElement>('.gift_controls a')!;
 
     enhanceGiftReceivedDateYears(root, now);
 
-    expect(root.querySelector('.pending_gifts_header span')).toHaveTextContent(
-      '2026年7月26日に受け取ったギフト',
+    expect(root.querySelector('.gift_controls p')).toHaveTextContent(
+      '2026年7月26日にinkaから提供',
     );
+    expect(sender).toHaveAttribute('href', '/profiles/123');
     expect(findGiftReceivedDate(gift, now)).toEqual(new Date(2026, 6, 26));
   });
 });

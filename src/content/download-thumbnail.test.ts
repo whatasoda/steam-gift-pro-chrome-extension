@@ -3,6 +3,7 @@ import {
   createSteamHeaderBlob,
   downloadSteamHeader,
 } from './download-thumbnail';
+import { OBJECT_URL_REVOKE_DELAY_MS } from './download-blob';
 import { sanitizeFilename } from '../lib/filename-template';
 
 const originalCreateObjectURL = Object.getOwnPropertyDescriptor(
@@ -67,7 +68,9 @@ describe('thumbnail download', () => {
     expect(createObjectURL).toHaveBeenCalledWith(blob);
     expect(revokeObjectURL).not.toHaveBeenCalled();
 
-    vi.runAllTimers();
+    vi.advanceTimersByTime(OBJECT_URL_REVOKE_DELAY_MS - 1);
+    expect(revokeObjectURL).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:steam-header');
   });
 

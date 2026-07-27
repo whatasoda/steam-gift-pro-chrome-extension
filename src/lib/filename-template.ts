@@ -18,6 +18,7 @@ export interface FilenameContext {
 export const createDownloadFilename = (
   template: string,
   { appId, date, game }: FilenameContext,
+  extension: 'jpg' | 'png' = 'jpg',
 ) => {
   const year = String(date.getFullYear());
   const month = padDatePart(date.getMonth() + 1);
@@ -34,9 +35,9 @@ export const createDownloadFilename = (
     /\{(game|date|year|month|day|appId)\}/g,
     (_, token: string) => replacements[token],
   );
-  const withoutExtension = formatted.replace(/\.jpe?g$/i, '');
+  const withoutExtension = formatted.replace(/\.(?:jpe?g|png)$/i, '');
 
-  return `${sanitizeFilename(withoutExtension)}.jpg`;
+  return `${sanitizeFilename(withoutExtension)}.${extension}`;
 };
 
 export const sanitizeFilename = (value: string) => {

@@ -2,8 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { STEAM_HEADER_CDN_URL } from '../constants';
 import {
   MAX_STEAM_HEADER_BYTES,
+  extractStoreHeaderImageUrl,
   fetchSteamHeader,
+  findSteamStoreHeaderUrl,
   resolveSteamHeaderUrl,
+  resolveSteamStoreUrl,
 } from './steam-header';
 
 const localizedHeaderUrl =
@@ -43,6 +46,33 @@ describe('fetchSteamHeader', () => {
     );
 
     expect(fetcher).toHaveBeenCalledWith(localizedHeaderUrl);
+  });
+
+  it('discovers and downloads the current header from the linked store page', async () => {
+    const storeUrl =
+      'https://store.steampowered.com/app/3837350/Staffer_Retro/';
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(
+          `<img src="${localizedHeaderUrl.replace('&', '&amp;')}" class="game_header_image_full other">`,
+          { headers: { 'content-type': 'text/html; charset=utf-8' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response('image', {
+          headers: { 'content-type': 'image/jpeg' },
+        }),
+      );
+
+    await expect(
+      fetchSteamHeader({ appId: '3837350', storeUrl }, fetcher),
+    ).resolves.toMatchObject({ ok: true, contentType: 'image/jpeg' });
+    expect(fetcher).toHaveBeenNthCalledWith(1, storeUrl, {
+      credentials: 'include',
+      redirect: 'error',
+    });
+    expect(fetcher).toHaveBeenNthCalledWith(2, localizedHeaderUrl);
   });
 
   it('rejects an invalid app ID without making a request', async () => {
@@ -149,5 +179,52 @@ describe('resolveSteamHeaderUrl', () => {
     localizedHeaderUrl.replace('.com/', '.com:444/'),
   ])('rejects an untrusted image URL: %s', (imageUrl) => {
     expect(resolveSteamHeaderUrl({ appId: '3837350', imageUrl })).toBeNull();
+  });
+});
+
+describe('Steam store header discovery', () => {
+  it('extracts a header regardless of src/class attribute order', () => {
+    expect(
+      extractStoreHeaderImageUrl(
+        `<img alt="Game" src="${localizedHeaderUrl.replace('&', '&amp;')}" class="game_header_image_full">`,
+      ),
+    ).toBe(localizedHeaderUrl);
+    expect(
+      extractStoreHeaderImageUrl(
+        `<img class='other game_header_image_full' src='${localizedHeaderUrl}'>`,
+      ),
+    ).toBe(localizedHeaderUrl);
+  });
+
+  it.each([
+    'https://store.steampowered.com/app/3837350/Staffer_Retro/',
+    'https://store.steampowered.com/app/3837350/',
+  ])('accepts the matching Steam store URL: %s', (url) => {
+    expect(resolveSteamStoreUrl('3837350', url)).toBe(url);
+  });
+
+  it.each([
+    'https://store.steampowered.com/app/620/Portal_2/',
+    'https://example.com/app/3837350/',
+    'http://store.steampowered.com/app/3837350/',
+  ])('rejects an unrelated store URL: %s', (url) => {
+    expect(resolveSteamStoreUrl('3837350', url)).toBeNull();
+  });
+
+  it('returns null when the store page does not contain a valid header', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response('<html>missing</html>', {
+        headers: { 'content-type': 'text/html' },
+      }),
+    );
+    await expect(
+      findSteamStoreHeaderUrl(
+        {
+          appId: '3837350',
+          storeUrl: 'https://store.steampowered.com/app/3837350/',
+        },
+        fetcher,
+      ),
+    ).resolves.toBeNull();
   });
 });

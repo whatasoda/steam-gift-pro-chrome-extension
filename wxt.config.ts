@@ -1,5 +1,9 @@
 import { defineConfig } from 'wxt';
-import { STEAM_HEADER_CDN_URL, STEAM_STORE_IMAGE_HOSTS } from './src/constants';
+import {
+  STEAM_HEADER_CDN_URL,
+  STEAM_SCREENSHOT_IMAGE_PERMISSIONS,
+  STEAM_STORE_IMAGE_HOSTS,
+} from './src/constants';
 
 const extensionKey = [
   'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArAaRsTkyGgAicD8Z3nh2',
@@ -22,12 +26,16 @@ export default defineConfig({
     key: extensionKey,
     name: 'Steam Gift Pro',
     description:
-      'Enhances Steam gift and store pages with image download controls',
+      'Enhances Steam gift pages with image download and screenshot controls',
     icons: { 128: 'assets/logo.png' },
     permissions: ['storage'],
     host_permissions: [
-      `${STEAM_HEADER_CDN_URL}*`,
-      ...STEAM_STORE_IMAGE_HOSTS.map((host) => `https://${host}/*`),
+      ...new Set([
+        `${STEAM_HEADER_CDN_URL}*`,
+        'https://store.steampowered.com/app/*',
+        ...STEAM_SCREENSHOT_IMAGE_PERMISSIONS,
+        ...STEAM_STORE_IMAGE_HOSTS.map((host) => `https://${host}/*`),
+      ]),
     ],
   },
 });

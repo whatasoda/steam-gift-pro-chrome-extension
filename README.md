@@ -1,15 +1,17 @@
 # steam-gift-pro-chrome-extension
 
-A Chrome extension that enhances Steam inventory gift cards with buttons for opening the store page and downloading the game's header image.
+A Chrome extension that enhances Steam inventory gift cards with controls for opening the store page, downloading the game's header image, and saving the card as a screenshot.
 
 ## Features
 
 - Open a gift's Steam store page from its inventory card or thumbnail.
-- Download header images from Steam gift cards and app store pages.
+- Download the localized Steam header image from a gift card.
+- Save a gift card as a Retina PNG screenshot without its activation controls.
+- Prefer full-resolution sender avatars and fall back safely when unavailable.
 - Show the inferred year alongside gift received dates that only contain a month and day.
-- Customize downloaded filenames from the extension's Options page.
+- Customize thumbnail and screenshot filenames independently from the Options page.
 
-The filename template defaults to `{game}`. It also supports `{date}`, `{year}`, `{month}`, `{day}`, and `{appId}`. For gifts, date tokens use the received date; on store pages, they use the download date. The `.jpg` extension is added automatically.
+Both filename templates default to `{game}`. They also support `{date}`, `{year}`, `{month}`, `{day}`, and `{appId}`. Date tokens use the gift's received date. The extension adds `.jpg` to header images and `.png` to screenshots automatically.
 
 ## Development
 
@@ -39,19 +41,20 @@ To build only the unpacked extension, run `bun run build`, then load the generat
 
 ## Main commands
 
-| Command                | Purpose                                          |
-| ---------------------- | ------------------------------------------------ |
-| `bun run dev`          | Watch and rebuild the extension                  |
-| `bun run test`         | Run the Vitest suite once                        |
-| `bun run test:watch`   | Run Vitest in watch mode                         |
-| `bun run test:e2e`     | Build and run Playwright extension tests         |
-| `bun run typecheck`    | Run strict TypeScript checks                     |
-| `bun run lint`         | Run Oxlint                                       |
-| `bun run format:check` | Verify Prettier formatting                       |
-| `bun run build`        | Create the extension under `.output/chrome-mv3/` |
-| `bun run zip`          | Create a Chrome Web Store-ready ZIP with WXT     |
-| `bun run validate`     | Run all required checks                          |
-| `bun run validate:all` | Run required checks and browser E2E tests        |
+| Command                   | Purpose                                          |
+| ------------------------- | ------------------------------------------------ |
+| `bun run dev`             | Watch and rebuild the extension                  |
+| `bun run test`            | Run the Vitest suite once                        |
+| `bun run test:watch`      | Run Vitest in watch mode                         |
+| `bun run test:e2e`        | Build and run Playwright extension tests         |
+| `bun run typecheck`       | Run strict TypeScript checks                     |
+| `bun run lint`            | Run Oxlint                                       |
+| `bun run format:check`    | Verify Prettier formatting                       |
+| `bun run build`           | Create the extension under `.output/chrome-mv3/` |
+| `bun run zip`             | Create a Chrome Web Store-ready ZIP with WXT     |
+| `bun run validate`        | Run all required checks                          |
+| `bun run validate:all`    | Run required checks and browser E2E tests        |
+| `bun run release:prepare` | Validate and create the Chrome release ZIP       |
 
 ## Claude Code
 

@@ -10,7 +10,8 @@ import { sendMessage } from '../../../lib/messaging';
 import { Controller } from './Controller';
 
 const settingsMocks = vi.hoisted(() => ({
-  getValue: vi.fn<() => Promise<string>>(),
+  screenshot: { getValue: vi.fn<() => Promise<string>>() },
+  thumbnail: { getValue: vi.fn<() => Promise<string>>() },
 }));
 
 vi.mock('../../../lib/messaging', () => ({
@@ -24,7 +25,8 @@ vi.mock('../../../lib/messaging', () => ({
 }));
 
 vi.mock('../../../lib/settings', () => ({
-  filenameTemplateSetting: settingsMocks,
+  screenshotFilenameTemplateSetting: settingsMocks.screenshot,
+  thumbnailFilenameTemplateSetting: settingsMocks.thumbnail,
 }));
 
 const storeLink = 'https://store.steampowered.com/app/620/Portal_2/';
@@ -37,14 +39,15 @@ const originalRevokeObjectURL = Object.getOwnPropertyDescriptor(
   'revokeObjectURL',
 );
 const sendMessageMock = vi.mocked(sendMessage);
-const getFilenameTemplateMock = settingsMocks.getValue;
+const getThumbnailFilenameTemplateMock = settingsMocks.thumbnail.getValue;
 
 let steamContainer: HTMLElement;
 let contentBox: HTMLElement;
 
 beforeEach(() => {
   sendMessageMock.mockReset();
-  getFilenameTemplateMock.mockReset().mockResolvedValue('{game}');
+  getThumbnailFilenameTemplateMock.mockReset().mockResolvedValue('{game}');
+  settingsMocks.screenshot.getValue.mockReset().mockResolvedValue('{game}');
   steamContainer = document.createElement('div');
   steamContainer.innerHTML = `
     <div id="pending_gift_iteminfo_123_content"></div>
@@ -75,7 +78,7 @@ const restoreUrlMethod = (
 const renderController = (receivedDate?: Date) =>
   render(
     <Controller
-      id={123}
+      id="123"
       title="Portal 2"
       link={storeLink}
       container={steamContainer}
@@ -85,6 +88,14 @@ const renderController = (receivedDate?: Date) =>
   );
 
 describe('Controller', () => {
+  it('shows store, screenshot, and thumbnail controls in that order', () => {
+    renderController();
+
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(
+      ['ストアページ', 'スクリーンショット', 'サムネイル'],
+    );
+  });
+
   it('opens the store page from the injected button and thumbnail', () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     renderController();
@@ -120,18 +131,19 @@ describe('Controller', () => {
     });
     renderController();
 
-    fireEvent.click(screen.getByText('サムネ保存'));
+    fireEvent.click(screen.getByText('サムネイル'));
 
     await waitFor(() => expect(anchorClick).toHaveBeenCalledOnce());
     expect(sendMessageMock).toHaveBeenCalledWith('getSteamHeader', {
       appId: '620',
       imageUrl: undefined,
+      storeUrl: storeLink,
     });
-    expect(await screen.findByText('サムネ保存')).toBeInTheDocument();
+    expect(await screen.findByText('サムネイル')).toBeInTheDocument();
   });
 
   it('uses the received date in a customized gift filename', async () => {
-    getFilenameTemplateMock.mockResolvedValue('{date}_{game}');
+    getThumbnailFilenameTemplateMock.mockResolvedValue('{date}_{game}');
     sendMessageMock.mockResolvedValue({
       ok: true,
       body: btoa('thumbnail'),
@@ -154,7 +166,7 @@ describe('Controller', () => {
     });
     renderController(new Date(2025, 11, 31));
 
-    fireEvent.click(screen.getByText('サムネ保存'));
+    fireEvent.click(screen.getByText('サムネイル'));
 
     await waitFor(() => expect(anchorClick).toHaveBeenCalledOnce());
   });
@@ -166,7 +178,7 @@ describe('Controller', () => {
     });
     renderController();
 
-    fireEvent.click(screen.getByText('サムネ保存'));
+    fireEvent.click(screen.getByText('サムネイル'));
 
     expect(await screen.findByText('保存失敗（再試行）')).toBeInTheDocument();
   });
@@ -174,7 +186,7 @@ describe('Controller', () => {
   it('does not start a second request while a download is in progress', () => {
     sendMessageMock.mockImplementation(() => new Promise(() => undefined));
     renderController();
-    const button = screen.getByText('サムネ保存');
+    const button = screen.getByText('サムネイル');
 
     fireEvent.click(button);
     fireEvent.click(button);

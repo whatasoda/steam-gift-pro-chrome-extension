@@ -3,6 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <title>Steam Inventory Fixture</title>
+    <link
+      data-testid="cross-origin-stylesheet"
+      rel="stylesheet"
+      href="https://community.akamai.steamstatic.com/public/css/steam-gift-pro-fixture.css"
+    />
+    <style>
+      .pending_gift {
+        box-sizing: border-box;
+        width: 420px;
+        min-height: 180px;
+        padding: 20px;
+        color: white;
+        background: #1b2838;
+      }
+
+      .pending_gift img {
+        width: 184px;
+        height: 69px;
+      }
+
+      .gift_controls {
+        margin: 70px auto 0;
+        padding: 25px;
+      }
+
+      .gift_controls p {
+        margin: 0 0 10px;
+      }
+    </style>
   </head>
   <body>
     <main id="inventory"><!-- GIFTS --></main>
