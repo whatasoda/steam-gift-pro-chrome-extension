@@ -4,39 +4,67 @@ import {
   DEFAULT_FILENAME_TEMPLATE,
   FILENAME_TEMPLATE_TOKENS,
 } from '../../lib/filename-template';
-import { filenameTemplateSetting } from '../../lib/settings';
+import {
+  screenshotFilenameTemplateSetting,
+  thumbnailFilenameTemplateSetting,
+} from '../../lib/settings';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
 export const OptionsApp = () => {
-  const [template, setTemplate] = useState(DEFAULT_FILENAME_TEMPLATE);
+  const [thumbnailTemplate, setThumbnailTemplate] = useState(
+    DEFAULT_FILENAME_TEMPLATE,
+  );
+  const [screenshotTemplate, setScreenshotTemplate] = useState(
+    DEFAULT_FILENAME_TEMPLATE,
+  );
   const [saveState, setSaveState] = useState<SaveState>('idle');
 
   useEffect(() => {
-    filenameTemplateSetting
-      .getValue()
-      .then(setTemplate)
+    Promise.all([
+      thumbnailFilenameTemplateSetting.getValue(),
+      screenshotFilenameTemplateSetting.getValue(),
+    ])
+      .then(([thumbnail, screenshot]) => {
+        setThumbnailTemplate(thumbnail);
+        setScreenshotTemplate(screenshot);
+      })
       .catch(() => setSaveState('error'));
   }, []);
 
-  const preview = useMemo(
+  const previewContext = useMemo(
     () =>
-      createDownloadFilename(template, {
+      ({
         appId: '3837350',
         date: new Date(2026, 6, 26),
         game: 'Staffer Retro 超能力推理クエスト',
-      }),
-    [template],
+      }) as const,
+    [],
+  );
+  const thumbnailPreview = createDownloadFilename(
+    thumbnailTemplate,
+    previewContext,
+  );
+  const screenshotPreview = createDownloadFilename(
+    screenshotTemplate,
+    previewContext,
+    'png',
   );
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
     setSaveState('saving');
     try {
-      await filenameTemplateSetting.setValue(
-        template.trim() || DEFAULT_FILENAME_TEMPLATE,
-      );
-      setTemplate((current) => current.trim() || DEFAULT_FILENAME_TEMPLATE);
+      const normalizedThumbnail =
+        thumbnailTemplate.trim() || DEFAULT_FILENAME_TEMPLATE;
+      const normalizedScreenshot =
+        screenshotTemplate.trim() || DEFAULT_FILENAME_TEMPLATE;
+      await Promise.all([
+        thumbnailFilenameTemplateSetting.setValue(normalizedThumbnail),
+        screenshotFilenameTemplateSetting.setValue(normalizedScreenshot),
+      ]);
+      setThumbnailTemplate(normalizedThumbnail);
+      setScreenshotTemplate(normalizedScreenshot);
       setSaveState('saved');
     } catch {
       setSaveState('error');
@@ -51,53 +79,43 @@ export const OptionsApp = () => {
           <p className="eyebrow">STEAM GIFT PRO</p>
           <h1>画像保存の設定</h1>
           <p className="lead">
-            ギフトとSteamストアで保存する画像のファイル名を調整できます。
+            ギフトページで保存する画像のファイル名を調整できます。
           </p>
         </div>
       </header>
 
       <form className="settings-card" onSubmit={save}>
-        <label htmlFor="filename-template">ファイル名テンプレート</label>
-        <input
-          id="filename-template"
-          value={template}
-          onChange={(event) => {
-            setTemplate(event.target.value);
+        <TemplateEditor
+          id="thumbnail-filename-template"
+          label="サムネイルのファイル名テンプレート"
+          template={thumbnailTemplate}
+          preview={thumbnailPreview}
+          onChange={(value) => {
+            setThumbnailTemplate(value);
             setSaveState('idle');
           }}
-          maxLength={240}
-          spellCheck={false}
         />
-        <p className="hint">
-          拡張子は自動的に.jpgになります。ギフトでは受取日、ストアでは保存日を日付として使います。
+        <TemplateEditor
+          id="screenshot-filename-template"
+          label="スクリーンショットのファイル名テンプレート"
+          template={screenshotTemplate}
+          preview={screenshotPreview}
+          onChange={(value) => {
+            setScreenshotTemplate(value);
+            setSaveState('idle');
+          }}
+        />
+        <p className="hint shared-hint">
+          サムネイルは.jpg、スクリーンショットは.pngになります。日付にはギフトの受取日を使います。
         </p>
-
-        <div className="token-list" aria-label="利用できる項目">
-          {FILENAME_TEMPLATE_TOKENS.map((token) => (
-            <button
-              key={token}
-              type="button"
-              onClick={() => {
-                setTemplate((current) => `${current}${token}`);
-                setSaveState('idle');
-              }}
-            >
-              {token}
-            </button>
-          ))}
-        </div>
-
-        <section className="preview" aria-live="polite">
-          <span>プレビュー</span>
-          <code>{preview}</code>
-        </section>
 
         <div className="actions">
           <button
             className="secondary"
             type="button"
             onClick={() => {
-              setTemplate(DEFAULT_FILENAME_TEMPLATE);
+              setThumbnailTemplate(DEFAULT_FILENAME_TEMPLATE);
+              setScreenshotTemplate(DEFAULT_FILENAME_TEMPLATE);
               setSaveState('idle');
             }}
           >
@@ -121,3 +139,46 @@ export const OptionsApp = () => {
     </main>
   );
 };
+
+interface TemplateEditorProps {
+  id: string;
+  label: string;
+  onChange: (value: string) => void;
+  preview: string;
+  template: string;
+}
+
+const TemplateEditor = ({
+  id,
+  label,
+  onChange,
+  preview,
+  template,
+}: TemplateEditorProps) => (
+  <section className="template-setting">
+    <label htmlFor={id}>{label}</label>
+    <input
+      id={id}
+      value={template}
+      onChange={(event) => onChange(event.target.value)}
+      maxLength={240}
+      spellCheck={false}
+    />
+    <div className="token-list" aria-label={`${label}で利用できる項目`}>
+      {FILENAME_TEMPLATE_TOKENS.map((token) => (
+        <button
+          key={token}
+          type="button"
+          aria-label={`${label}に${token}を追加`}
+          onClick={() => onChange(`${template}${token}`)}
+        >
+          {token}
+        </button>
+      ))}
+    </div>
+    <div className="preview" aria-live="polite">
+      <span>プレビュー</span>
+      <code>{preview}</code>
+    </div>
+  </section>
+);

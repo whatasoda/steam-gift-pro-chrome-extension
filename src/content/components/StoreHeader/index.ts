@@ -1,1 +1,0 @@
-export { StoreHeaderObserver } from './Observer';

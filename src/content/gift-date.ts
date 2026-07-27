@@ -1,4 +1,4 @@
-export const GIFT_DATE_SELECTOR = '.pending_gifts_header span';
+export const GIFT_DATE_SELECTOR = '.gift_controls > p:first-child';
 
 const MONTH_NAMES = [
   'january',
@@ -58,9 +58,7 @@ export const enhanceGiftReceivedDateYears = (
   now = new Date(),
 ) => {
   root.querySelectorAll<HTMLElement>(GIFT_DATE_SELECTOR).forEach((element) => {
-    const text = element.textContent ?? '';
-    const enhanced = addYearToGiftDateText(text, now);
-    if (enhanced !== text) element.textContent = enhanced;
+    enhanceFirstDateTextNode(element, now);
   });
 };
 
@@ -69,22 +67,25 @@ export const findGiftReceivedDate = (
   now = new Date(),
 ) => {
   const nested = giftContainer.querySelector<HTMLElement>(GIFT_DATE_SELECTOR);
-  if (nested?.textContent)
-    return parseGiftReceivedDate(nested.textContent, now);
+  return nested?.textContent
+    ? parseGiftReceivedDate(nested.textContent, now)
+    : null;
+};
 
-  let sibling = giftContainer.previousElementSibling;
-  while (sibling) {
-    const header = sibling.matches('.pending_gifts_header')
-      ? sibling.querySelector<HTMLElement>('span')
-      : sibling.querySelector<HTMLElement>(GIFT_DATE_SELECTOR);
-    if (header?.textContent) {
-      return parseGiftReceivedDate(header.textContent, now);
+const enhanceFirstDateTextNode = (root: Node, now: Date): boolean => {
+  for (const node of root.childNodes) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent ?? '';
+      const enhanced = addYearToGiftDateText(text, now);
+      if (enhanced !== text) {
+        node.textContent = enhanced;
+        return true;
+      }
+    } else if (enhanceFirstDateTextNode(node, now)) {
+      return true;
     }
-    if (sibling.matches('.pending_gift, [data-testid="gift-card"]')) break;
-    sibling = sibling.previousElementSibling;
   }
-
-  return null;
+  return false;
 };
 
 const parseDateParts = (text: string): ParsedDateParts | null => {

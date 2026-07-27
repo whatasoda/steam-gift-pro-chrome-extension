@@ -40,12 +40,32 @@ describe('parseGiftItem', () => {
     );
 
     expect(parseGiftItem(contentBox)).toEqual({
-      id: 123,
+      id: '123',
       title: 'Portal 2',
       link: 'https://store.steampowered.com/app/620/Portal_2/',
       container,
       contentBox,
     });
+  });
+
+  it('preserves a real Steam 18-digit gift ID without numeric rounding', () => {
+    const id = '303580216504423909';
+    const data = {
+      id,
+      name: '33 Immortals',
+      actions: [
+        {
+          name: 'ストアで表示',
+          link: 'https://store.steampowered.com/app/958520/33_Immortals/',
+        },
+      ],
+    };
+    const { contentBox } = createGiftMarkup(
+      `BuildHover('pending_gift_iteminfo_123', ${JSON.stringify(data)}, UserYou);`,
+    );
+    contentBox.id = `pending_gift_iteminfo_${id}_content`;
+
+    expect(parseGiftItem(contentBox)?.id).toBe(id);
   });
 
   it('ignores unrelated script tags before the BuildHover data', () => {

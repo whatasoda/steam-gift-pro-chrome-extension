@@ -1,7 +1,7 @@
 export {};
 declare global {
   interface GiftItem {
-    id: number;
+    id: string;
     link: string;
     receivedDate?: Date;
     title: string;

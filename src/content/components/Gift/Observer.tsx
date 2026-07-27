@@ -70,12 +70,10 @@ interface GiftRawInfo {
 }
 
 export const parseGiftItem = (contentBox: HTMLElement): GiftItem | null => {
-  const id = Number(
-    contentBox.id.slice(/* pending_gift_iteminfo_ */ 22, -8 /* _content */),
-  );
+  const id = contentBox.id.match(/^pending_gift_iteminfo_(\d+)_content$/)?.[1];
   const container =
     contentBox.parentElement?.parentElement?.parentElement?.parentElement;
-  if (!container || !Number.isInteger(id)) return null;
+  if (!container || !id) return null;
 
   const dataJson = Array.from(container.querySelectorAll('script'))
     .map(

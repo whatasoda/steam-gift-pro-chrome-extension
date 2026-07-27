@@ -1,4 +1,5 @@
 import type { SteamHeaderResult } from '../lib/messaging';
+import { downloadBlob } from './download-blob';
 
 type SuccessfulSteamHeader = Extract<SteamHeaderResult, { ok: true }>;
 
@@ -12,11 +13,5 @@ export const createSteamHeaderBlob = ({
 };
 
 export const downloadSteamHeader = (blob: Blob, filename: string) => {
-  const objectUrl = URL.createObjectURL(blob);
-  const downloader = document.createElement('a');
-  downloader.href = objectUrl;
-  downloader.download = filename;
-  downloader.click();
-
-  setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+  downloadBlob(blob, filename);
 };

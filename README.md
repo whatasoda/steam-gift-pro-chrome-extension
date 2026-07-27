@@ -1,15 +1,17 @@
 # steam-gift-pro-chrome-extension
 
-A Chrome extension that enhances Steam inventory gift cards with buttons for opening the store page and downloading the game's header image.
+A Chrome extension that enhances Steam inventory gift cards with controls for opening the store page, downloading the game's header image, and saving the card as a screenshot.
 
 ## Features
 
 - Open a gift's Steam store page from its inventory card or thumbnail.
-- Download header images from Steam gift cards and app store pages.
+- Download the localized Steam header image from a gift card.
+- Save a gift card as a Retina PNG screenshot without its activation controls.
+- Prefer full-resolution sender avatars and fall back safely when unavailable.
 - Show the inferred year alongside gift received dates that only contain a month and day.
-- Customize downloaded filenames from the extension's Options page.
+- Customize thumbnail and screenshot filenames independently from the Options page.
 
-The filename template defaults to `{game}`. It also supports `{date}`, `{year}`, `{month}`, `{day}`, and `{appId}`. For gifts, date tokens use the received date; on store pages, they use the download date. The `.jpg` extension is added automatically.
+Both filename templates default to `{game}`. They also support `{date}`, `{year}`, `{month}`, `{day}`, and `{appId}`. Date tokens use the gift's received date. The extension adds `.jpg` to header images and `.png` to screenshots automatically.
 
 ## Development
 

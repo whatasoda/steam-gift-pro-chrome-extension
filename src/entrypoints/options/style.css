@@ -79,6 +79,12 @@ h1 {
   box-shadow: 0 24px 70px rgb(0 0 0 / 28%);
 }
 
+.template-setting + .template-setting {
+  margin-top: 30px;
+  padding-top: 30px;
+  border-top: 1px solid rgb(255 255 255 / 8%);
+}
+
 label {
   display: block;
   margin-bottom: 10px;
@@ -113,6 +119,7 @@ input:focus {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: 14px;
 }
 
 .token-list button {
@@ -132,10 +139,14 @@ input:focus {
 .preview {
   display: grid;
   gap: 8px;
-  margin: 26px 0;
+  margin: 18px 0 0;
   padding: 16px;
   border-left: 3px solid #67c1f5;
   background: #111c27;
+}
+
+.shared-hint {
+  margin: 24px 0;
 }
 
 .preview span {

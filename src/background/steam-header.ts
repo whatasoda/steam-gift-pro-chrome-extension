@@ -2,6 +2,7 @@ import { STEAM_HEADER_CDN_URL, STEAM_STORE_IMAGE_HOSTS } from '../constants';
 import type { SteamHeaderRequest, SteamHeaderResult } from '../lib/messaging';
 
 export const MAX_STEAM_HEADER_BYTES = 5 * 1024 * 1024;
+export const MAX_STEAM_STORE_HTML_BYTES = 3 * 1024 * 1024;
 
 export const fetchSteamHeader = async (
   request: SteamHeaderRequest,
@@ -12,7 +13,15 @@ export const fetchSteamHeader = async (
     return { ok: false, error: 'invalid-app-id' };
   }
 
-  const imageUrl = resolveSteamHeaderUrl(request);
+  let imageUrl: string | null;
+  if (request.imageUrl) {
+    imageUrl = resolveSteamHeaderUrl(request);
+  } else {
+    imageUrl = request.storeUrl
+      ? await findSteamStoreHeaderUrl(request, fetcher)
+      : null;
+    imageUrl ??= resolveSteamHeaderUrl(request);
+  }
   if (!imageUrl) {
     return { ok: false, error: 'invalid-image-url' };
   }
@@ -55,6 +64,92 @@ export const fetchSteamHeader = async (
     contentType,
   };
 };
+
+export const findSteamStoreHeaderUrl = async (
+  { appId, storeUrl: rawStoreUrl }: SteamHeaderRequest,
+  fetcher: typeof fetch = fetch,
+) => {
+  const storeUrl = resolveSteamStoreUrl(appId, rawStoreUrl);
+  if (!storeUrl) return null;
+
+  let response: Response;
+  try {
+    response = await fetcher(storeUrl, {
+      credentials: 'include',
+      redirect: 'error',
+    });
+  } catch {
+    return null;
+  }
+  if (!response.ok) return null;
+
+  const contentType = response.headers
+    .get('content-type')
+    ?.split(';')[0]
+    .trim()
+    .toLowerCase();
+  if (contentType !== 'text/html') return null;
+
+  const declaredLength = Number(response.headers.get('content-length') ?? 0);
+  if (
+    Number.isFinite(declaredLength) &&
+    declaredLength > MAX_STEAM_STORE_HTML_BYTES
+  ) {
+    return null;
+  }
+
+  let html: string;
+  try {
+    html = await response.text();
+  } catch {
+    return null;
+  }
+  if (new TextEncoder().encode(html).byteLength > MAX_STEAM_STORE_HTML_BYTES) {
+    return null;
+  }
+
+  const imageUrl = extractStoreHeaderImageUrl(html);
+  return imageUrl ? resolveSteamHeaderUrl({ appId, imageUrl }) : null;
+};
+
+export const resolveSteamStoreUrl = (appId: string, rawStoreUrl?: string) => {
+  if (!rawStoreUrl || !/^\d{1,10}$/.test(appId)) return null;
+
+  let url: URL;
+  try {
+    url = new URL(rawStoreUrl);
+  } catch {
+    return null;
+  }
+  if (
+    url.protocol !== 'https:' ||
+    url.hostname !== 'store.steampowered.com' ||
+    url.port ||
+    url.username ||
+    url.password ||
+    url.hash ||
+    !new RegExp(`^/app/${appId}(?:/|$)`).test(url.pathname)
+  ) {
+    return null;
+  }
+  return url.toString();
+};
+
+export const extractStoreHeaderImageUrl = (html: string) => {
+  const imageTag = html
+    .match(/<img\b[^>]*>/gi)
+    ?.find((tag) =>
+      /\bclass\s*=\s*(["'])[^"']*\bgame_header_image_full\b[^"']*\1/i.test(tag),
+    );
+  const rawUrl = imageTag?.match(/\bsrc\s*=\s*(["'])(.*?)\1/i)?.[2];
+  return rawUrl ? decodeHtmlAttribute(rawUrl) : null;
+};
+
+const decodeHtmlAttribute = (value: string) =>
+  value
+    .replace(/&amp;|&#38;|&#x26;/gi, '&')
+    .replace(/&quot;|&#34;|&#x22;/gi, '"')
+    .replace(/&apos;|&#39;|&#x27;/gi, "'");
 
 export const resolveSteamHeaderUrl = ({
   appId,

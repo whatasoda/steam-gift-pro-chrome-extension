@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isGiftInventoryPath, isStoreAppPath } from './router';
+import { isGiftInventoryPath } from './router';
 
 describe('isGiftInventoryPath', () => {
   it.each([
@@ -15,17 +15,5 @@ describe('isGiftInventoryPath', () => {
     (pathname) => {
       expect(isGiftInventoryPath(pathname)).toBe(false);
     },
-  );
-});
-
-describe('isStoreAppPath', () => {
-  it.each(['/app/620', '/app/620/', '/app/3837350/Staffer_Retro/'])(
-    'matches a Steam app path: %s',
-    (pathname) => expect(isStoreAppPath(pathname)).toBe(true),
-  );
-
-  it.each(['/search', '/bundle/123', '/app/not-a-number'])(
-    'rejects an unrelated store path: %s',
-    (pathname) => expect(isStoreAppPath(pathname)).toBe(false),
   );
 });

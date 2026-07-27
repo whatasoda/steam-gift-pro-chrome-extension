@@ -9,48 +9,83 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OptionsApp } from './OptionsApp';
 
 const settingsMocks = vi.hoisted(() => ({
-  getValue: vi.fn<() => Promise<string>>(),
-  setValue: vi.fn<(value: string) => Promise<void>>(),
+  screenshot: {
+    getValue: vi.fn<() => Promise<string>>(),
+    setValue: vi.fn<(value: string) => Promise<void>>(),
+  },
+  thumbnail: {
+    getValue: vi.fn<() => Promise<string>>(),
+    setValue: vi.fn<(value: string) => Promise<void>>(),
+  },
 }));
 
 vi.mock('../../lib/settings', () => ({
-  filenameTemplateSetting: settingsMocks,
+  screenshotFilenameTemplateSetting: settingsMocks.screenshot,
+  thumbnailFilenameTemplateSetting: settingsMocks.thumbnail,
 }));
 
-const { getValue, setValue } = settingsMocks;
+const screenshotSetting = settingsMocks.screenshot;
+const thumbnailSetting = settingsMocks.thumbnail;
 
 beforeEach(() => {
-  getValue.mockReset().mockResolvedValue('{game}');
-  setValue.mockReset().mockResolvedValue();
+  screenshotSetting.getValue.mockReset().mockResolvedValue('{game}');
+  screenshotSetting.setValue.mockReset().mockResolvedValue();
+  thumbnailSetting.getValue.mockReset().mockResolvedValue('{game}');
+  thumbnailSetting.setValue.mockReset().mockResolvedValue();
 });
 
 afterEach(cleanup);
 
 describe('OptionsApp', () => {
-  it('loads, previews, and saves a filename template', async () => {
+  it('loads, previews, and saves separate filename templates', async () => {
     render(<OptionsApp />);
-    const input = await screen.findByLabelText('ファイル名テンプレート');
+    const thumbnailInput =
+      await screen.findByLabelText('サムネイルのファイル名テンプレート');
+    const screenshotInput = await screen.findByLabelText(
+      'スクリーンショットのファイル名テンプレート',
+    );
 
-    fireEvent.change(input, { target: { value: '{date}_{game}_{appId}' } });
+    fireEvent.change(thumbnailInput, {
+      target: { value: '{date}_thumb_{game}_{appId}' },
+    });
+    fireEvent.change(screenshotInput, {
+      target: { value: '{date}_shot_{game}_{appId}' },
+    });
 
-    expect(screen.getByText(/2026-07-26_Staffer Retro/)).toHaveTextContent(
-      '2026-07-26_Staffer Retro 超能力推理クエスト_3837350.jpg',
+    expect(
+      screen.getByText(/2026-07-26_thumb_Staffer Retro/),
+    ).toHaveTextContent(
+      '2026-07-26_thumb_Staffer Retro 超能力推理クエスト_3837350.jpg',
+    );
+    expect(screen.getByText(/2026-07-26_shot_Staffer Retro/)).toHaveTextContent(
+      '2026-07-26_shot_Staffer Retro 超能力推理クエスト_3837350.png',
     );
     fireEvent.click(screen.getByRole('button', { name: '設定を保存' }));
 
     await waitFor(() =>
-      expect(setValue).toHaveBeenCalledWith('{date}_{game}_{appId}'),
+      expect(thumbnailSetting.setValue).toHaveBeenCalledWith(
+        '{date}_thumb_{game}_{appId}',
+      ),
+    );
+    expect(screenshotSetting.setValue).toHaveBeenCalledWith(
+      '{date}_shot_{game}_{appId}',
     );
     expect(await screen.findByText(/保存しました/)).toBeInTheDocument();
   });
 
   it('restores the backward-compatible default', async () => {
-    getValue.mockResolvedValue('{date}_{game}');
+    thumbnailSetting.getValue.mockResolvedValue('{date}_{game}');
+    screenshotSetting.getValue.mockResolvedValue('{year}_{game}');
     render(<OptionsApp />);
-    const input = await screen.findByLabelText('ファイル名テンプレート');
+    const thumbnailInput =
+      await screen.findByLabelText('サムネイルのファイル名テンプレート');
+    const screenshotInput = await screen.findByLabelText(
+      'スクリーンショットのファイル名テンプレート',
+    );
 
     fireEvent.click(screen.getByRole('button', { name: '初期値に戻す' }));
 
-    expect(input).toHaveValue('{game}');
+    expect(thumbnailInput).toHaveValue('{game}');
+    expect(screenshotInput).toHaveValue('{game}');
   });
 });

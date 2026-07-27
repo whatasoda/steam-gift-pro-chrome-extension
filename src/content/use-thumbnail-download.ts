@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { createDownloadFilename } from '../lib/filename-template';
 import { sendMessage } from '../lib/messaging';
-import { filenameTemplateSetting } from '../lib/settings';
+import { thumbnailFilenameTemplateSetting } from '../lib/settings';
 import {
   createSteamHeaderBlob,
   downloadSteamHeader,
@@ -13,6 +13,7 @@ interface ThumbnailDownloadOptions {
   appId: string;
   imageUrl?: string;
   receivedDate?: Date;
+  storeUrl?: string;
   title: string;
 }
 
@@ -20,6 +21,7 @@ export const useThumbnailDownload = ({
   appId,
   imageUrl,
   receivedDate,
+  storeUrl,
   title,
 }: ThumbnailDownloadOptions) => {
   const [state, setState] = useState<DownloadState>('idle');
@@ -32,8 +34,8 @@ export const useThumbnailDownload = ({
     setState('downloading');
     try {
       const [result, template] = await Promise.all([
-        sendMessage('getSteamHeader', { appId, imageUrl }),
-        filenameTemplateSetting.getValue(),
+        sendMessage('getSteamHeader', { appId, imageUrl, storeUrl }),
+        thumbnailFilenameTemplateSetting.getValue(),
       ]);
       if (!result.ok) {
         setState('error');
@@ -52,13 +54,13 @@ export const useThumbnailDownload = ({
     } finally {
       downloadInProgress.current = false;
     }
-  }, [appId, imageUrl, receivedDate, title]);
+  }, [appId, imageUrl, receivedDate, storeUrl, title]);
 
   return {
     disabled: state === 'downloading',
     download,
     text: {
-      idle: 'サムネ保存',
+      idle: 'サムネイル',
       downloading: '保存中…',
       error: '保存失敗（再試行）',
     }[state],

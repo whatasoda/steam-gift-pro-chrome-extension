@@ -34,6 +34,12 @@ describe('createDownloadFilename', () => {
     );
   });
 
+  it('uses a PNG extension for screenshots', () => {
+    expect(createDownloadFilename('{date}_{game}.jpg', context, 'png')).toBe(
+      '2026-07-26_Staffer Retro_ 超能力推理クエスト.png',
+    );
+  });
+
   it('falls back to a safe name for an empty template', () => {
     expect(createDownloadFilename('', context)).toBe('steam-header.jpg');
   });
