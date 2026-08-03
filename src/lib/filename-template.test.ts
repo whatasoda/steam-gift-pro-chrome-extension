@@ -40,6 +40,12 @@ describe('createDownloadFilename', () => {
     );
   });
 
+  it('uses a ZIP extension for a multi-thumbnail archive', () => {
+    expect(createDownloadFilename('{game}', context, 'zip')).toBe(
+      'Staffer Retro_ 超能力推理クエスト.zip',
+    );
+  });
+
   it('falls back to a safe name for an empty template', () => {
     expect(createDownloadFilename('', context)).toBe('steam-header.jpg');
   });

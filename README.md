@@ -6,12 +6,13 @@ A Chrome extension that enhances Steam inventory gift cards with controls for op
 
 - Open a gift's Steam store page from its inventory card or thumbnail.
 - Download the localized Steam header image from a gift card.
+- Select header images from bundle gifts; save one as a JPEG or multiple in a ZIP.
 - Save a gift card as a Retina PNG screenshot without its activation controls.
 - Prefer full-resolution sender avatars and fall back safely when unavailable.
 - Show the inferred year alongside gift received dates that only contain a month and day.
 - Customize thumbnail and screenshot filenames independently from the Options page.
 
-Both filename templates default to `{game}`. They also support `{date}`, `{year}`, `{month}`, `{day}`, and `{appId}`. Date tokens use the gift's received date. The extension adds `.jpg` to header images and `.png` to screenshots automatically.
+Both filename templates default to `{game}`. They also support `{date}`, `{year}`, `{month}`, `{day}`, and `{appId}`. Date tokens use the gift's received date. The extension adds `.jpg` to header images, `.zip` to multi-image bundle downloads, and `.png` to screenshots automatically.
 
 ## Development
 

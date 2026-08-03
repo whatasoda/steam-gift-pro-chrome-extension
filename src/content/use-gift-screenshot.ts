@@ -9,14 +9,14 @@ import {
 type ScreenshotState = 'idle' | 'capturing' | 'error';
 
 interface GiftScreenshotOptions {
-  appId: string;
+  filenameId: string;
   receivedDate?: Date;
   target: HTMLElement;
   title: string;
 }
 
 export const useGiftScreenshot = ({
-  appId,
+  filenameId,
   receivedDate,
   target,
   title,
@@ -37,7 +37,7 @@ export const useGiftScreenshot = ({
       const filename = createDownloadFilename(
         template,
         {
-          appId,
+          appId: filenameId,
           date: receivedDate ?? new Date(),
           game: title,
         },
@@ -51,7 +51,7 @@ export const useGiftScreenshot = ({
     } finally {
       captureInProgress.current = false;
     }
-  }, [appId, receivedDate, target, title]);
+  }, [filenameId, receivedDate, target, title]);
 
   return {
     capture,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseGiftItem } from './Observer';
+import { parseGiftItem, parseGiftStoreItem } from './Observer';
 
 const createGiftMarkup = (...scripts: string[]) => {
   const container = document.createElement('div');
@@ -42,9 +42,35 @@ describe('parseGiftItem', () => {
     expect(parseGiftItem(contentBox)).toEqual({
       id: '123',
       title: 'Portal 2',
-      link: 'https://store.steampowered.com/app/620/Portal_2/',
+      storeItem: {
+        id: '620',
+        type: 'app',
+        url: 'https://store.steampowered.com/app/620/Portal_2/',
+      },
       container,
       contentBox,
+    });
+  });
+
+  it('extracts a Steam bundle action from a multi-item gift', () => {
+    const data = {
+      id: '123',
+      name: 'Multiplayer',
+      actions: [
+        {
+          name: 'View in store',
+          link: 'https://store.steampowered.com/bundle/46115/_/',
+        },
+      ],
+    };
+    const { contentBox } = createGiftMarkup(
+      `BuildHover('pending_gift_iteminfo_123', ${JSON.stringify(data)}, UserYou);`,
+    );
+
+    expect(parseGiftItem(contentBox)?.storeItem).toEqual({
+      id: '46115',
+      type: 'bundle',
+      url: 'https://store.steampowered.com/bundle/46115/_/',
     });
   });
 
@@ -107,5 +133,30 @@ describe('parseGiftItem', () => {
     const { contentBox } = createGiftMarkup(script);
 
     expect(parseGiftItem(contentBox)).toBeNull();
+  });
+});
+
+describe('parseGiftStoreItem', () => {
+  it.each([
+    [
+      'https://store.steampowered.com/app/620/Portal_2/',
+      { id: '620', type: 'app' },
+    ],
+    [
+      'https://store.steampowered.com/bundle/46115/_/',
+      { id: '46115', type: 'bundle' },
+    ],
+    ['https://store.steampowered.com/sub/469/', { id: '469', type: 'sub' }],
+  ])('parses %s', (url, expected) => {
+    expect(parseGiftStoreItem(url)).toMatchObject(expected);
+  });
+
+  it.each([
+    'https://store.steampowered.com.example.com/bundle/46115/',
+    'http://store.steampowered.com/bundle/46115/',
+    'https://store.steampowered.com/bundle/not-a-number/',
+    'https://store.steampowered.com/bundle/46115/#fragment',
+  ])('rejects an untrusted store URL: %s', (url) => {
+    expect(parseGiftStoreItem(url)).toBeNull();
   });
 });

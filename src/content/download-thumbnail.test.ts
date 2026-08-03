@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  createSteamHeaderArchive,
   createSteamHeaderBlob,
   downloadSteamHeader,
 } from './download-thumbnail';
+import { unzipSync } from 'fflate';
 import { OBJECT_URL_REVOKE_DELAY_MS } from './download-blob';
 import { sanitizeFilename } from '../lib/filename-template';
 
@@ -72,6 +74,18 @@ describe('thumbnail download', () => {
     expect(revokeObjectURL).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:steam-header');
+  });
+
+  it('stores multiple headers in a ZIP and preserves duplicate filenames', async () => {
+    const archive = await createSteamHeaderArchive([
+      { blob: new Blob(['first']), filename: 'Game.jpg' },
+      { blob: new Blob(['second']), filename: 'Game.jpg' },
+    ]);
+
+    expect(archive.type).toBe('application/zip');
+    const files = unzipSync(new Uint8Array(await archive.arrayBuffer()));
+    expect(new TextDecoder().decode(files['Game.jpg'])).toBe('first');
+    expect(new TextDecoder().decode(files['Game (2).jpg'])).toBe('second');
   });
 
   it.each([

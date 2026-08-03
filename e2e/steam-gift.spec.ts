@@ -1,5 +1,7 @@
 import { readFile } from 'node:fs/promises';
+import { unzipSync } from 'fflate';
 import {
+  BUNDLE_INVENTORY_URL,
   EMPTY_INVENTORY_URL,
   expect,
   FULL_AVATAR_URL,
@@ -24,6 +26,70 @@ test('injects one set of gift controls into an existing Steam inventory card', a
   await expect(page.getByRole('link', storeButton)).toHaveCount(1);
   await expect(page.getByRole('link', downloadButton)).toHaveCount(1);
   await expect(page.getByRole('link', screenshotButton)).toHaveCount(1);
+});
+
+test('injects screenshot and thumbnail selection controls for a bundle gift', async ({
+  page,
+}) => {
+  await page.goto(BUNDLE_INVENTORY_URL);
+
+  await expect(page.getByRole('link', storeButton)).toHaveCount(1);
+  await expect(page.getByRole('link', screenshotButton)).toHaveCount(1);
+  await expect(page.getByRole('link', downloadButton)).toHaveCount(1);
+});
+
+test('downloads one selected bundle header as a JPEG', async ({ page }) => {
+  await page.goto(BUNDLE_INVENTORY_URL);
+  await page.getByRole('link', downloadButton).click();
+  await page
+    .getByRole('checkbox', { name: 'Ball 2D: Soccer Online' })
+    .uncheck();
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('link', { name: '1件を保存' }).click();
+  const download = await downloadPromise;
+  const downloadedPath = await download.path();
+
+  expect(download.suggestedFilename()).toBe('サッカーオンライン：ボール3D.jpg');
+  if (!downloadedPath) throw new Error('The browser did not save the download');
+  expect(await readFile(downloadedPath)).toEqual(headerBytes);
+});
+
+test('downloads multiple selected bundle headers in one ZIP', async ({
+  page,
+}) => {
+  await page.goto(BUNDLE_INVENTORY_URL);
+  await page.getByRole('link', downloadButton).click();
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('link', { name: '2件をZIPで保存' }).click();
+  const download = await downloadPromise;
+  const downloadedPath = await download.path();
+
+  expect(download.suggestedFilename()).toBe('マルチプレイヤー.zip');
+  if (!downloadedPath) throw new Error('The browser did not save the download');
+  const files = unzipSync(await readFile(downloadedPath));
+  expect(Object.keys(files).sort()).toEqual(
+    ['Ball 2D_ Soccer Online.jpg', 'サッカーオンライン：ボール3D.jpg'].sort(),
+  );
+  expect(files['Ball 2D_ Soccer Online.jpg']).toEqual(headerBytes);
+  expect(files['サッカーオンライン：ボール3D.jpg']).toEqual(headerBytes);
+});
+
+test('downloads a screenshot of a bundle gift card', async ({ page }) => {
+  await page.goto(BUNDLE_INVENTORY_URL);
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('link', screenshotButton).click();
+  const download = await downloadPromise;
+  const downloadedPath = await download.path();
+
+  expect(download.suggestedFilename()).toBe('マルチプレイヤー.png');
+  if (!downloadedPath) throw new Error('The browser did not save the download');
+  const png = await readFile(downloadedPath);
+  expect(png.subarray(0, 8)).toEqual(
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+  );
 });
 
 test('injects gift controls when Steam renders the inventory card later', async ({

@@ -15,13 +15,7 @@ const settingsMocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../../../lib/messaging', () => ({
-  sendMessage:
-    vi.fn<
-      (
-        type: string,
-        data: { appId: string; imageUrl?: string },
-      ) => Promise<unknown>
-    >(),
+  sendMessage: vi.fn<(type: string, data: unknown) => Promise<unknown>>(),
 }));
 
 vi.mock('../../../lib/settings', () => ({
@@ -80,10 +74,25 @@ const renderController = (receivedDate?: Date) =>
     <Controller
       id="123"
       title="Portal 2"
-      link={storeLink}
+      storeItem={{ id: '620', type: 'app', url: storeLink }}
       container={steamContainer}
       contentBox={contentBox}
       receivedDate={receivedDate}
+    />,
+  );
+
+const renderBundleController = () =>
+  render(
+    <Controller
+      id="123"
+      title="Multiplayer"
+      storeItem={{
+        id: '46115',
+        type: 'bundle',
+        url: 'https://store.steampowered.com/bundle/46115/_/',
+      }}
+      container={steamContainer}
+      contentBox={contentBox}
     />,
   );
 
@@ -192,5 +201,73 @@ describe('Controller', () => {
     fireEvent.click(button);
 
     expect(sendMessageMock).toHaveBeenCalledOnce();
+  });
+
+  it('shows screenshot and thumbnail selection controls for a bundle', () => {
+    renderBundleController();
+
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(
+      ['ストアページ', 'スクリーンショット', 'サムネイル'],
+    );
+  });
+
+  it('loads bundle items and downloads one selected header without a ZIP', async () => {
+    sendMessageMock.mockImplementation(async (type) => {
+      if (type === 'getSteamBundle') {
+        return {
+          ok: true,
+          items: [
+            {
+              appId: '703940',
+              title: 'Ball 2D: Soccer Online',
+              storeUrl: 'https://store.steampowered.com/app/703940/',
+            },
+            {
+              appId: '485610',
+              title: 'Soccer Online: Ball 3D',
+              storeUrl: 'https://store.steampowered.com/app/485610/',
+            },
+          ],
+        };
+      }
+      return {
+        ok: true,
+        body: btoa('thumbnail'),
+        contentType: 'image/jpeg',
+      };
+    });
+    const anchorClick = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        expect(this.download).toBe('Ball 2D_ Soccer Online.jpg');
+      });
+    Object.defineProperties(URL, {
+      createObjectURL: {
+        configurable: true,
+        value: vi.fn<typeof URL.createObjectURL>(() => 'blob:bundle-thumbnail'),
+      },
+      revokeObjectURL: {
+        configurable: true,
+        value: vi.fn<typeof URL.revokeObjectURL>(),
+      },
+    });
+    renderBundleController();
+
+    fireEvent.click(screen.getByText('サムネイル'));
+    const secondItem = await screen.findByRole('checkbox', {
+      name: 'Soccer Online: Ball 3D',
+    });
+    fireEvent.click(secondItem);
+    fireEvent.click(screen.getByText('1件を保存'));
+
+    await waitFor(() => expect(anchorClick).toHaveBeenCalledOnce());
+    expect(sendMessageMock).toHaveBeenCalledWith('getSteamBundle', {
+      bundleId: '46115',
+      storeUrl: 'https://store.steampowered.com/bundle/46115/_/',
+    });
+    expect(sendMessageMock).toHaveBeenCalledWith('getSteamHeader', {
+      appId: '703940',
+      storeUrl: 'https://store.steampowered.com/app/703940/',
+    });
   });
 });

@@ -96,21 +96,48 @@ export const parseGiftItem = (contentBox: HTMLElement): GiftItem | null => {
   if (!Array.isArray(data.actions) || typeof data.name !== 'string')
     return null;
 
-  const action = data.actions.find(
-    ({ link }) =>
-      typeof link === 'string' &&
-      link.startsWith('https://store.steampowered.com/app/'),
-  );
-  if (!action) return null;
+  const storeItem = data.actions
+    .map(({ link }) => parseGiftStoreItem(link))
+    .find((item): item is GiftStoreItem => item !== null);
+  if (!storeItem) return null;
 
   const receivedDate = findGiftReceivedDate(container);
 
   return {
     id,
     title: data.name,
-    link: action.link,
+    storeItem,
     contentBox,
     container,
     ...(receivedDate ? { receivedDate } : {}),
+  };
+};
+
+export const parseGiftStoreItem = (rawUrl: unknown): GiftStoreItem | null => {
+  if (typeof rawUrl !== 'string') return null;
+
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return null;
+  }
+  const match = url.pathname.match(/^\/(app|bundle|sub)\/(\d{1,10})(?:\/|$)/);
+  if (
+    !match ||
+    url.protocol !== 'https:' ||
+    url.hostname !== 'store.steampowered.com' ||
+    url.port ||
+    url.username ||
+    url.password ||
+    url.hash
+  ) {
+    return null;
+  }
+
+  return {
+    id: match[2],
+    type: match[1] as GiftStoreItem['type'],
+    url: url.toString(),
   };
 };

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0 - 2026-08-03
+
+### Added
+
+- Added store links and PNG screenshots for Steam bundle gift cards.
+- Added selectable bundle header downloads as a JPEG for one item or a ZIP for multiple items.
+
 ## 1.6.0 - 2026-07-28
 
 ### Added

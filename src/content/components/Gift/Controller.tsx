@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { BundleThumbnailControl } from '../../BundleThumbnailControl';
 import { useGiftScreenshot } from '../../use-gift-screenshot';
 import { useThumbnailDownload } from '../../use-thumbnail-download';
 import { SteamButton } from '../Button';
@@ -8,27 +9,26 @@ import { THUMBNAIL_SELECTOR } from './Observer';
 export const Controller = ({
   container,
   title,
-  link,
+  storeItem,
   receivedDate,
 }: GiftItem) => {
   const [portalContainer] = useState(() => document.createElement('div'));
-  const [, appId = ''] = link.match(/\/app\/(\d+)\//) ?? [];
   const download = useThumbnailDownload({
-    appId,
+    appId: storeItem.type === 'app' ? storeItem.id : '',
     receivedDate,
-    storeUrl: link,
+    storeUrl: storeItem.url,
     title,
   });
   const screenshot = useGiftScreenshot({
-    appId,
+    filenameId: storeItem.id,
     receivedDate,
     target: container,
     title,
   });
 
   const onStorePageOpen = useCallback(() => {
-    window.open(link, '_blank');
-  }, [link]);
+    window.open(storeItem.url, '_blank');
+  }, [storeItem.url]);
 
   useEffect(() => {
     portalContainer.style.position = 'absolute';
@@ -58,11 +58,21 @@ export const Controller = ({
         text={screenshot.text}
         onClick={screenshot.capture}
       />
-      <SteamButton
-        disabled={download.disabled}
-        text={download.text}
-        onClick={download.download}
-      />
+      {storeItem.type === 'app' && (
+        <SteamButton
+          disabled={download.disabled}
+          text={download.text}
+          onClick={download.download}
+        />
+      )}
+      {storeItem.type === 'bundle' && (
+        <BundleThumbnailControl
+          bundleId={storeItem.id}
+          bundleTitle={title}
+          receivedDate={receivedDate}
+          storeUrl={storeItem.url}
+        />
+      )}
     </div>
   );
 

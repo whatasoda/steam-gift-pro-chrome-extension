@@ -48,7 +48,36 @@ export type SteamImageResult =
         | 'image-too-large';
     };
 
+export interface SteamBundleRequest {
+  bundleId: string;
+  storeUrl: string;
+}
+
+export interface SteamBundleItem {
+  appId: string;
+  storeUrl: string;
+  title: string;
+}
+
+export type SteamBundleResult =
+  | {
+      ok: true;
+      items: SteamBundleItem[];
+    }
+  | {
+      ok: false;
+      error:
+        | 'invalid-bundle-id'
+        | 'invalid-store-url'
+        | 'request-failed'
+        | 'http-error'
+        | 'invalid-content-type'
+        | 'response-too-large'
+        | 'invalid-response';
+    };
+
 interface ProtocolMap {
+  getSteamBundle(request: SteamBundleRequest): SteamBundleResult;
   getSteamHeader(request: SteamHeaderRequest): SteamHeaderResult;
   getSteamImage(request: SteamImageRequest): SteamImageResult;
 }

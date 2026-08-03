@@ -33,6 +33,7 @@ export default defineConfig({
       ...new Set([
         `${STEAM_HEADER_CDN_URL}*`,
         'https://store.steampowered.com/app/*',
+        'https://store.steampowered.com/bundle/*',
         ...STEAM_SCREENSHOT_IMAGE_PERMISSIONS,
         ...STEAM_STORE_IMAGE_HOSTS.map((host) => `https://${host}/*`),
       ]),

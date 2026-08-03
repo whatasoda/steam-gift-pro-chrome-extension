@@ -18,7 +18,7 @@ export interface FilenameContext {
 export const createDownloadFilename = (
   template: string,
   { appId, date, game }: FilenameContext,
-  extension: 'jpg' | 'png' = 'jpg',
+  extension: 'jpg' | 'png' | 'zip' = 'jpg',
 ) => {
   const year = String(date.getFullYear());
   const month = padDatePart(date.getMonth() + 1);
